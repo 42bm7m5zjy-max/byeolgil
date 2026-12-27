@@ -14,7 +14,7 @@ const arrivals={
 };
 function enterArea(id,resume=false,from=-1){
  if(!lands[id]||!openTo(p,id))return;
- closePopup();lock=false;change('roam');
+ closePopup();lock=false;change('roam',id);
  const t=travel(p),m=lands[id],pos=(resume&&t.area===id&&t.pos)||arrivals[from+'-'+id]||m.start;
  t.area=id;p.at=id===9?1:id;
  if(!t.visited.includes(id))t.visited.push(id);

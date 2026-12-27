@@ -1,5 +1,5 @@
 function fight(i){
- change('fight');battle=begin(p,i);
+ change('fight',i);battle=begin(p,i);
  let s=places[i];root.innerHTML='<div class="field" style="background-image:url('+art('stage'+s.stage)+')"><div class="topgradient"></div>'+particles(25)+
  '<div class="fightTop"><span>'+ic('compass')+s.name+'</span><span id="turn"></span></div>'+
  '<div class="opponent pane" id="foestats"></div>'+
@@ -37,7 +37,7 @@ async function act(a){
  }finally{lock=false}
 }
 function result(title,html,kind=''){
- let s=places[battle.id];change(kind==='loss'?'lost':'won');
+ let s=places[battle.id];change(kind==='loss'?'lost':'won',battle.id);
  root.innerHTML='<div class="scene" style="background-image:url('+art('stage'+s.stage)+')"></div><div class="overlay"></div>'+particles(40)+
  '<div class="pane result '+kind+'"><span class="tag">'+s.name+'</span><h1>'+title+'</h1>'+ornament()+html+'</div>'
 }
@@ -79,14 +79,16 @@ function ending(i){
 }
 function perform(action){
  let [cmd,z]=action.split(':'),i=Number(z);
- if(cmd==='sound'){audible=!audible;write('bgm',audible);sound();drawTools();effect();if(mode==='fight')Combat.warmSound();return}
+ if(cmd==='sound'){Score.toggle();return}
+ if(cmd==='album'&&!lock){Score.room();return}
+ if(cmd==='song'){Score.listen(z);return}
+ if(cmd==='listen'){Score.listen();return}
  if(cmd==='full'){
   let task=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
   task?.catch(()=>toast('이 환경에서는 전체 화면을 사용할 수 없습니다.'));return
  }
  if(lock)return;
  if(cmd!=='act')effect();
- sound();
  if(fieldCmd(cmd,z))return;
  switch(cmd){
  case 'close':closePopup();break;
@@ -129,7 +131,7 @@ document.addEventListener('keydown',e=>{
   if(modal.open)return;
   if(mode!=='home'&&!lock){e.preventDefault();menu()}return
  }
- if(e.target.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();perform('begin')}return}
+ if(e.target.tagName==='INPUT'){if(e.target.id==='pname'&&e.key==='Enter'){e.preventDefault();perform('begin')}return}
  if(lock)return;
  if(!modal.open&&mode==='fight'&&/^[1-4]$/.test(e.key)){e.preventDefault();perform('act:'+(+e.key-1));return}
  let what=modal.open?modal:root;

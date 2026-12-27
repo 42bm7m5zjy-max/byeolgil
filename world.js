@@ -30,11 +30,7 @@ if(!p||!Array.isArray(p.cleared)||!Number.isInteger(p.at)||!places[p.at]||typeof
 const playerName=()=>p.name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function save(){write(key,p);if(!storage)toast('저장 공간을 사용할 수 없어 이 창에서만 진행됩니다.')}
 function toast(text){let n=$('#note');n.textContent=text;n.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('on'),2400)}
-let audible=load('bgm')===true,activeMusic,ctx;
-const music=['journey','fight'].map(n=>{let a=new Audio('art/'+n+'.mp3');a.preload='none';a.volume=.42;a.loop=true;return a});
-function sound(){let a=mode==='fight'||mode==='lost'?music[1]:music[0];if(activeMusic!==a){activeMusic?.pause();activeMusic=a}
- if(!audible||document.hidden){a.pause();return}if(a.paused)a.play().catch(()=>{})}
-document.addEventListener('visibilitychange',sound);
+let audible=load('bgm')!==false,ctx;
 function effect(type='touch'){
  if(!audible)return;
  try{
@@ -46,11 +42,11 @@ function effect(type='touch'){
  }catch{}
 }
 function drawTools(){
- tools.innerHTML=round(audible?'소리 끄기':'소리 켜기','sound',audible?'sound':'mute')+
+ tools.innerHTML=(mode==='home'?'<button class="round musicRoom" data-a="album">'+ic('music')+'음악실</button>':'')+round(audible?'소리 끄기':'소리 켜기','sound',audible?'sound':'mute')+
  (mode==='home'?(document.fullscreenEnabled?round(document.fullscreenElement?'전체 화면 종료':'전체 화면','full',document.fullscreenElement?'exit':'full'):round('화면 설정','display','menu')):round('게임 메뉴','menu','menu'))
 }
 document.addEventListener('fullscreenchange',drawTools);
-function change(v){if(mode==="roam")stopWalking();root.scrollTop=root.scrollLeft=0;mode=v;root.className=v;drawTools();sound()}
+function change(v,area){if(mode==="roam")stopWalking();root.scrollTop=root.scrollLeft=0;mode=v;root.className=v;drawTools();Score.sceneChange(v,area)}
 function particles(n=32){
  return '<div class="motes" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i style="left:'+(i*53.3%100)+'%;top:'+(i*7.32%105)+'%;animation-delay:-'+(i*1.25%11)+'s;animation-duration:'+(5+i%8)+'s"></i>').join('')+'</div>'
 }
@@ -82,15 +78,16 @@ function setup(reset=false){
 }
 function menu(){
  popup('여정 메뉴','<div class="vstack">'+btn('게임으로 돌아가기','close','primary','compass')+ (mode==='roam'?fieldMenu():'')+(mode==='fight'?btn('전투에서 물러나기','flee','','map'):'')+
- btn('모험 안내','guide','','book')+(document.fullscreenEnabled?btn(document.fullscreenElement?'전체 화면 종료':'전체 화면','full','','full'):'')+
+ btn('음악실','album','','music')+btn('모험 안내','guide','','book')+(document.fullscreenEnabled?btn(document.fullscreenElement?'전체 화면 종료':'전체 화면','full','','full'):'')+
  btn('제목 화면으로','leave','','house')+'</div><p class="muted small">'+(storage?'이 브라우저에 자동 저장됩니다. 전투 중 나가면 해당 전투를 처음부터 진행합니다.':'현재 브라우저에 저장할 수 없습니다.')+'</p>')
 }
 function talk(id,lines,then,last='전투 시작',bg='',allowSkip=true){
- change('story');frame=0;dialogue={id,lines,then,last,bg,allowSkip};showLine()
+ change('story',lines===stories[0]||!allowSkip?null:id);frame=0;dialogue={id,lines,then,last,bg,allowSkip};showLine()
 }
 function showLine(){
  let {id,lines,last,bg,allowSkip}=dialogue;
  let line=lines[frame],who=line[0]==='나'?playerName():line[0],image=line[2]||bg||'stage'+places[id].stage;
+ if(lines===stories[0]&&frame===3)Score.sceneChange('story',id);
  const isTrain=image==='train',isLast=frame===lines.length-1;
  const whoId=({'나':0,'연':1,'미르':2,'백호':8,'검객':7,'돌지기':6})[line[0]];
  let face=whoFace(line[0],who),actor=face||whoId==null||isTrain||image==='title'?'':char(whoId,'','speaker');
