@@ -69,7 +69,7 @@ function popup(title,content){
 }
 function closePopup(){if(modal.open)modal.close()}
 function guide(){
- popup('모험 안내','<div class="help"><h3>'+ic('map')+'마을과 던전 탐험</h3><p>방향키·WASD 또는 화면 왼쪽 방향판으로 걸으세요. 가까이 가서 스페이스·Enter 또는 오른쪽 금빛 버튼을 누르면 대화하거나 상자를 엽니다. 출구에서도 같은 버튼으로 이동합니다.</p><h3>길 찾기</h3><p>나침반(I)으로 이곳의 지형과 목표를 확인하세요. 책(Q)은 의뢰와 보물을 기록합니다. 전도(M)에서 열린 지역으로 빠르게 이동할 수 있어요. 달솔숲 동쪽 청옥굴과 남쪽 숨비섬에는 특별한 보상이 있습니다.</p>'+
+ popup('모험 안내','<div class="help"><h3>'+ic('map')+'마을과 던전 탐험</h3><p>방향키·WASD 또는 화면 왼쪽 방향판으로 걸으세요. 인물을 직접 누르거나 가까이 가서 스페이스·Enter 또는 오른쪽 금빛 버튼을 누르면 대화하거나 상자를 엽니다. 출구에서도 같은 버튼으로 이동합니다.</p><h3>길 찾기</h3><p>나침반(I)으로 이곳의 지형과 목표를 확인하세요. 책(Q)은 의뢰와 보물을 기록합니다. 전도(M)에서 열린 지역으로 빠르게 이동할 수 있어요. 달솔숲 동쪽 청옥굴과 남쪽 숨비섬에는 특별한 보상이 있습니다.</p>'+
  '<h3>'+ic('cross')+'턴제 전투</h3><p>베기는 기력 1을 채우고, 검술은 기력 3을 씁니다. 적의 강타를 방어하면 피해가 줄고 반격할 수 있습니다. 약초는 체력의 55%를 회복합니다.</p>'+
  '<h3>'+ic('star')+'성장과 저장</h3><p>전투를 마치면 체력이 가득 찹니다. 경험치 100마다 능력을 키우고, 장터에서 장비를 강화하세요. 진행 상황은 이 브라우저에 자동 저장됩니다.</p>'+
  '<p class="muted">선택은 방향키와 Enter, 전투는 숫자 1~4, 메뉴는 Esc로 조작할 수 있습니다.</p></div>'+btn('확인','close','primary wide'))
@@ -93,12 +93,12 @@ function showLine(){
  let line=lines[frame],who=line[0]==='나'?playerName():line[0],image=line[2]||bg||'stage'+places[id].stage;
  const isTrain=image==='train',isLast=frame===lines.length-1;
  const whoId=({'나':0,'연':1,'미르':2,'백호':8,'검객':7,'돌지기':6})[line[0]];
- let actor=whoId==null||isTrain||image==='title'?'':char(whoId,'','speaker');
+ let face=whoFace(line[0],who),actor=face||whoId==null||isTrain||image==='title'?'':char(whoId,'','speaker');
  let scene=$('.scene');
  if(!$('#storyUI')||!scene||scene.dataset.bg!==image){
  root.innerHTML='<div class="scene '+(isTrain?'train':'')+'" data-bg="'+image+'" style="background-image:url('+art(image)+')"></div><div class="fadeBottom"></div>'+particles(isTrain?17:31)+'<div id="storyUI"></div>'}
  $('#storyUI').innerHTML=(allowSkip&&!isLast?btn('건너뛰기','skip','plain skip'):'')+actor+
- '<button class="message pane" data-a="next"><span class="narrator">'+ic('star')+who+'</span><span class="line">'+line[1]+'</span><span class="foot"><span>'+lines.map((_,i)=>'<i class="'+(i<=frame?'lit':'')+'"></i>').join('')+'</span><b>'+(isLast?last:'다음')+ic('star')+'</b></span></button>';
+ '<button class="message pane '+(face?'illustrated':'')+'" data-a="next">'+face+'<span class="narrator">'+ic('star')+who+'</span><span class="line">'+line[1]+'</span><span class="foot"><span>'+lines.map((_,i)=>'<i class="'+(i<=frame?'lit':'')+'"></i>').join('')+'</span><b>'+(isLast?last:'다음')+ic('star')+'</b></span></button>';
 }
 function next(){if(frame+1<dialogue.lines.length){frame++;showLine()}else dialogue.then()}
 function go(id){if(!done(p,id)){talk(id,stories[id],()=>fight(id))}else fight(id)}
@@ -152,12 +152,12 @@ function depart(id){
 }
 function party(){
  const s=skillInfo(p);
- popup('일행과 장비','<section class="party">'+teamPreview()+'</section><div class="infoList">'+
+ popup('일행과 장비','<section class="party"><div class="partyHeadline">'+portrait(0,playerName())+'<div><small>이계의 방랑자</small><h2>'+playerName()+' <small>Lv. '+p.level+'</small></h2>'+statusBar('경험치',p.xp,100,'xp')+'</div></div><div class="stats"><span>'+ic('sword')+power(p)+'</span><span>'+ic('shield')+maxHP(p)+'</span><span>'+ic('gold')+p.gold+'</span></div>'+'</section><div class="infoList">'+
  '<div><b>'+ic('star')+s.name+'</b><span>피해 '+s.damage+(s.heal?' · 회복 '+s.heal:'')+'</span></div><div><b>별철 검 +'+p.weapon+'</b>공격력 +'+p.weapon*3+'</div>'+
  '<div><b>두루마기 +'+p.armor+'</b>체력 +'+p.armor*12+'</div><div><b>약초</b>'+p.potions+'개</div>'+
  (travel(p).flags.jade?'<div><b>청옥 노리개</b>체력 +8</div>':'')+(travel(p).flags.blessing?'<div><b>백운의 검결</b>공격력 +2</div>':'')+
- (done(p,0)?'<div><b>궁수 연</b>짝수 턴에 '+Math.round(4+p.level*1.7)+' 피해</div>':'')+
- (done(p,3)?'<div><b>별여우 미르</b>3턴마다 체력 12% 회복</div>':'<div><b>숨비섬</b>만나지 못한 동료가 있다.</div>')+
+ (done(p,0)?'<div><b>'+portrait(1,'연','badgeFace')+'궁수 연</b>짝수 턴에 '+Math.round(4+p.level*1.7)+' 피해</div>':'')+
+ (done(p,3)?'<div><b>'+portrait(15,'미르','badgeFace')+'별여우 미르</b>3턴마다 체력 12% 회복</div>':'<div><b>숨비섬</b>만나지 못한 동료가 있다.</div>')+
  '</div>'+btn('확인','close','primary wide'))
 }
 function shop(){

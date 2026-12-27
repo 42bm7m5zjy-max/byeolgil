@@ -1,0 +1,89 @@
+/* Illustrated dialogue and character cards */
+.roam #player{pointer-events:auto;cursor:pointer;transition:none}
+.roam #player:focus-visible{outline:2px dashed var(--gold);border-radius:10px}
+.roam #player img,.roam #player b{pointer-events:none}
+.portrait{height:auto;display:block;position:relative;border:1px solid #e0ba75;background:#173051;box-shadow:0 5px 19px #0004,inset 0 0 0 2px #0008;border-radius:7px;overflow:hidden;aspect-ratio:1;flex:none}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.portrait:after{content:'';position:absolute;inset:3px;border:1px solid #ffde9a80;border-radius:4px;box-shadow:0 0 22px #240e0460 inset;pointer-events:none}
+dialog:has(.talkCard){width:min(730px,94vw);max-height:93dvh;background:radial-gradient(ellipse at 10% 12%,#264667,#0b1a31 72%);overflow-x:hidden}
+.talkCard{display:grid;grid-template-columns:42% 1fr;padding:21px;position:relative;align-items:center;gap:24px}
+.talkCard>.round{position:absolute;right:13px;top:12px;z-index:2;width:36px;height:36px}
+.talkCopy{padding-right:6px;min-width:0}
+.talkCopy h2{margin:.12em 0 .28em;font-size:clamp(22px,3.1vw,30px);color:#ffedc5;overflow-wrap:anywhere}
+.largeFace{width:100%;align-self:center;border-radius:10px}
+.byline{font-size:13px;letter-spacing:.06em;color:var(--gold);display:flex;gap:.35em;align-items:center}
+.byline .ic{width:13px}
+.portraitRule{height:1px;background:linear-gradient(90deg,#c5a066,#e5bb6320)}
+.talkCopy p{font-size:17px;color:#fff4e3;line-height:1.7;margin:12px 0 8px;letter-spacing:-.018em}
+.benefit{font-size:14px;padding:6px 0;color:#ffd780;display:flex;align-items:center;gap:6px}
+.benefit .ic{width:15px}
+.talkActions{display:flex;gap:8px;margin-top:14px}
+.talkActions .btn{flex:1;font-size:16px;padding:.58em .32em;gap:.29em}
+.partyHeadline{display:grid;grid-template-columns:30% 1fr;gap:18px;align-items:center;text-align:left;margin:0 0 16px}
+.partyHeadline h2{padding-top:4px;overflow-wrap:anywhere}
+.partyHeadline .portrait{width:100%}
+.badgeFace{width:40px;border-radius:50%}.badgeFace:after{display:none}
+.illustrated .lineFace{float:left;width:clamp(126px,16vw,158px);margin:0 24px 0 0}
+.illustrated .foot{margin-top:10px}
+@media(min-width:660px){.illustrated .line{min-height:3.5em;display:flow-root}.illustrated .foot{overflow:hidden}}
+@media(max-width:659px){
+ dialog:has(.talkCard){width:min(94vw,430px)}
+ .talkCard{padding:18px 18px 20px;gap:14px;grid-template-columns:41% 1fr}
+ .talkCopy{display:contents}
+ .talkCard .largeFace{grid-row:1/3;grid-column:1}
+ .byline{align-self:end;padding-top:12px;font-size:12px;letter-spacing:0}
+ .talkCopy h2{align-self:start;margin:-7px 0 0;font-size:clamp(21px,5.8vw,27px)}
+ .portraitRule,.talkCopy p,.benefit,.talkActions{grid-column:1/-1;margin:0}
+ .talkCopy p{font-size:16px}.benefit{padding:0}
+ .illustrated .lineFace{width:min(28vw,120px);margin:-8px 16px 10px 0}
+ .illustrated .narrator{padding-top:16px;min-height:18vw;overflow-wrap:anywhere}
+ .illustrated .line{clear:both;padding-top:7px;border-top:1px solid #d4bf853d;min-height:0}
+ .illustrated .foot{margin-top:13px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .talkCard{grid-template-columns:min(36vw,58dvh) 1fr;padding:15px 18px;gap:16px}
+ .talkCopy p{font-size:15px;line-height:1.5;margin:6px 0}.benefit{padding:0}
+ .talkActions .btn{min-height:38px;font-size:14px}.talkActions{margin-top:10px}
+ .illustrated .lineFace{width:clamp(86px,26vh,125px);margin:0 15px 0 0}
+ .illustrated .narrator{padding:0;min-height:0}
+ .illustrated .line{clear:none;border:0;padding:0;min-height:3em;display:flow-root}
+ .illustrated .foot{margin-top:6px;overflow:hidden}
+}
+@media(max-height:500px) and (min-width:540px) and (max-width:659px) and (orientation:landscape){
+ .talkCopy{display:block}.talkCard .largeFace{grid-row:1}.talkCopy h2{margin:0}.byline{padding:0}
+}
+/* Only the battlefield and its sprites move. The command area stays still. */
+.field .arena{position:absolute;inset:0;pointer-events:none;isolation:isolate;overflow:hidden}
+.arena .units{z-index:2}
+.arena .unit{width:0;will-change:translate}
+.arena .unit:before{width:var(--shade,10vw);height:14%;flex-shrink:0}
+.arena .unit img{max-width:none;flex-shrink:0;user-select:none}
+.arena.acting .unit img{animation:none!important}
+.arena .pose{position:absolute;bottom:0;animation:none!important;image-rendering:pixelated}
+.arena .unit.hasPose>.actor{opacity:0}
+.arena .unit.hitLit img{filter:brightness(2) saturate(.55) drop-shadow(0 0 5px #fff1b6)!important}
+#foe.enemy9 img{filter:hue-rotate(42deg) saturate(1.5)}
+#foe.enemy7 img{filter:hue-rotate(36deg)}
+#foe.enemy5 img{filter:hue-rotate(183deg) saturate(.72)}
+.arena canvas,.arena .readout,.arena .veil{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.arena canvas{z-index:3;image-rendering:pixelated}
+.arena .veil{opacity:0;z-index:0;background:radial-gradient(ellipse at 48% 70%,#0b1d3920,#020717ec)}
+.arena .readout{z-index:4}
+.field .fightTop,.field .opponent{z-index:4}
+.tally{position:absolute;min-width:1em;white-space:nowrap;display:block;font:900 clamp(26px,3.6vw,60px)/1 system-ui,sans-serif;color:var(--tint);text-shadow:2px 3px #101022,-1px 2px #101022,0 0 8px #060c1c;letter-spacing:-.035em;paint-order:stroke fill;-webkit-text-stroke:3px #11111f;transform:translate(-50%,-100%)}
+.tally.minor{font-size:clamp(20px,2.6vw,38px)}
+.moveTitle{position:absolute;top:29%;left:30%;display:flex;align-items:center;gap:.45em;white-space:nowrap;color:#ffe5a0;text-shadow:0 2px 5px #05071e;font:700 clamp(17px,1.95vw,30px)/1.4 var(--display);padding:5px 24px;background:linear-gradient(90deg,transparent,#04192bf5 20%,#04192bf5 80%,transparent);border-image:linear-gradient(90deg,transparent,#f4ce7d,transparent) 1;border-block:1px solid;transform:translate(-50%,-50%)}
+.moveTitle .ic{width:.72em}
+.moveTitle.foeTitle{color:#ffc197}
+.moveTitle.aqua{color:#b9f5ff}
+.fight .acts[data-locked] .act{opacity:.66}
+.fight .acts .act.executing{opacity:1;box-shadow:0 0 12px #e5b65088,inset 0 0 0 1px #ffe8ad;border-color:#ffdb8c}
+.fight .bar i{transition:width .18s}
+@media(max-aspect-ratio:1/1){
+ .moveTitle{left:50%;top:44%;font-size:17px;padding:4px 22px}
+ .arena #foe.enemy7,.arena #foe.enemy5,.arena #foe.enemy8{height:min(31vw,35%)}
+ .arena #foe.enemy2{height:min(23vw,28%)}
+}
+@media(max-height:740px) and (orientation:portrait){.moveTitle{top:47%}}
+@media(max-height:620px) and (orientation:landscape){.moveTitle{left:26%;top:34%;font-size:15px}.tally{font-size:23px}}
+

@@ -55,8 +55,7 @@ function speak(o){
   }else{f.promise=true;line='달솔숲 동쪽에 청옥굴이 있네. 양쪽의 봉인석을 깨우고 수호자의 시험을 통과하면 노리개를 찾을 수 있지. 내게 가져오면 비전 검결을 알려 주마.';bonus='의뢰　청옥굴의 약속'}
  }
  save();repaint();
- popup(o.name,`<div class="npcTalk"><img src="${sprite(o.s)}" alt=""><p>${line}</p></div>${bonus?'<div class="bonus">'+bonus+'</div>':''}
- ${shopper?btn('장터 열기','shop','primary wide','gold'):''}${btn(shopper?'다음에 올게요':'계속 걷기','close',shopper?'wide':'wide primary')}`)
+ greet(o,line,bonus,shopper)
 }
 function collect(o){
  const t=travel(p),f=t.flags;
@@ -92,9 +91,10 @@ function fieldCmd(cmd,z){
  if(cmd==='backfield'){closePopup();enterArea(travel(p).area,true);return true}
  if(mode!=='roam')return false;
  switch(cmd){
+  case 'self':selfTalk();break;
   case 'target':{
    const o=roam.items.find(q=>q.key===z);
-   if(o&&Math.hypot(roam.x-o.x,roam.y-o.y)<56)useObject(o);
+   if(o&&(o.kind==='npc'||Math.hypot(roam.x-o.x,roam.y-o.y)<56))useObject(o);
    else toast('방향키나 방향판으로 더 가까이 다가가세요.');break
   }
   case 'interact':useObject(roam.near);break;

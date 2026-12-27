@@ -3,12 +3,12 @@ function fight(i){
  let s=places[i];root.innerHTML='<div class="field" style="background-image:url('+art('stage'+s.stage)+')"><div class="topgradient"></div>'+particles(25)+
  '<div class="fightTop"><span>'+ic('compass')+s.name+'</span><span id="turn"></span></div>'+
  '<div class="opponent pane" id="foestats"></div>'+
- '<div class="units">'+(done(p,0)?'<div id="yun" class="unit">'+char(1,'연')+'</div>':'')+
+ '<div class="arena"><div class="veil"></div><div class="units">'+(done(p,0)?'<div id="yun" class="unit">'+char(1,'연')+'</div>':'')+
  (done(p,3)?'<div id="fox" class="unit">'+char(2,'미르')+'</div>':'')+
  '<div id="hero" class="unit">'+char(0,playerName())+'</div>'+
- '<div id="foe" class="unit enemy'+i+'">'+char(s.sprite,s.enemy)+'</div></div></div>'+
+ '<div id="foe" class="unit enemy'+i+'">'+char(s.sprite,s.enemy)+'</div></div><canvas aria-hidden="true"></canvas><div class="readout" aria-hidden="true"></div></div></div>'+
  '<section class="controls"><div id="health"></div><div id="orders"></div></section>';
- renderFight()
+ renderFight();Combat.prepare(i)
 }
 function renderFight(){
  const b=battle,s=places[b.id],t=tell(b),skill=skillInfo(p);
@@ -20,41 +20,21 @@ function renderFight(){
  $('#orders').innerHTML='<div class="log" aria-live="polite">'+(b.log||'전투 시작 · 적의 다음 행동을 살피세요.')+'</div><div class="advice '+(t.move==='h'?'warning':'')+'">'+t.tip+'</div>'+
  '<div class="acts">'+['베기',skill.name,'방어','약초'].map((a,i)=>btn(a+'<small>'+hints[i]+'</small>','act:'+i,'act '+(i===2&&t.move==='h'?'recommended':''),['sword','star','shield','leaf'][i],(i===1&&b.mp<3)||(i===3&&(!b.pots||b.hp>=maxHP(p))))).join('')+'</div>'
 }
-function animate(sel,style){
- const el=$(sel);if(!el)return;el.classList.remove(style);void el.offsetWidth;el.classList.add(style);
- setTimeout(()=>el.classList.remove(style),400)
-}
-function number(sel,text,cl='',x=0){
- const el=$(sel);if(!el)return;
- let n=document.createElement('strong');n.className='damage '+cl;n.textContent=text;n.style.marginLeft=x+'px';el.appendChild(n);setTimeout(()=>n.remove(),800)
-}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function act(a){
- if(lock||battle.finished)return;
+ if(lock||mode!=='fight'||battle.finished)return;
+ const info=tell(battle),before={hp:battle.hp,foe:battle.foe};
  const ev=exchange(p,battle,a);if(!ev)return;
- lock=true;$$('.act').forEach(el=>el.disabled=true);
- animate('#hero',a===2?'guard':a===3?'healed':'lunge');
- if(ev.bow)animate('#yun','lunge');
- if(ev.fox)animate('#fox','healed');
- if(ev.restore)number('#hero','+'+ev.restore,'recovery',-32);
- effect(['hit','special','touch','heal'][a]);
- await wait(160);
- if(ev.hit+ev.bow){
-  animate('#foe','strike');number('#foe','−'+(ev.hit+ev.bow),a===1?'burst':'');$('#foe').insertAdjacentHTML('beforeend','<i class="slash '+(a===1?'magic':'')+'"></i>');
-  setTimeout(()=>$('.slash')?.remove(),380)
- }
- await wait(230);
- if(ev.damage){
-  animate('#foe','rush');await wait(145);animate('#hero',ev.guard?'guard':'strike');effect('hit');
-  number('#hero','−'+ev.damage,ev.guard?'':'red',16);
- }else $('#foe').classList.add('vanish');
- renderFight();
- if(battle.finished){
-  await wait(470);
-  if(battle.foe===0){rewards=reward(p,battle);save();victory()}
-  else loss()
- }
- lock=false
+ lock=true;
+ try{
+  $('.acts').dataset.locked='1';
+  $$('.act').forEach((el,i)=>{el.disabled=true;el.classList.toggle('executing',i===a)});
+  try{await Combat.performTurn(battle,a,ev,info,before)}
+  catch(e){console.warn('전투 연출을 건너뜁니다.',e)}
+  if(battle.finished){
+   if(!battle.foe){rewards=reward(p,battle);save();victory()}
+   else loss()
+  }else renderFight()
+ }finally{lock=false}
 }
 function result(title,html,kind=''){
  let s=places[battle.id];change(kind==='loss'?'lost':'won');
@@ -99,7 +79,7 @@ function ending(i){
 }
 function perform(action){
  let [cmd,z]=action.split(':'),i=Number(z);
- if(cmd==='sound'){audible=!audible;write('bgm',audible);sound();drawTools();effect();return}
+ if(cmd==='sound'){audible=!audible;write('bgm',audible);sound();drawTools();effect();if(mode==='fight')Combat.warmSound();return}
  if(cmd==='full'){
   let task=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
   task?.catch(()=>toast('이 환경에서는 전체 화면을 사용할 수 없습니다.'));return
@@ -164,3 +144,4 @@ document.addEventListener('keydown',e=>{
  }
 });
 home();
+

@@ -22,7 +22,7 @@ function enterArea(id,resume=false,from=-1){
  roam={id,x,y,face:pos[2]||'d',walk:0,near:null,items,last:0,dirty:false};
  root.innerHTML=`<div class="under" style="background-image:url(${fieldArt(m.bg)})"></div>
   <div id="terrain" style="background-image:url(${fieldArt(m.bg)})">
-  <div id="scenery"></div><div id="player"><b></b><img draggable="false" alt="${playerName()}"></div></div>
+  <div id="scenery"></div><button id="player" data-a="self" aria-label="${playerName()} · 내 이야기"><b></b><img draggable="false" alt="${playerName()}"></button></div>
   <div class="corners"></div><section id="task"></section>
   <aside class="fieldTools">${round('주변 지도 · I','local','compass')}${round('탐험 수첩 · Q','quests','book')}</aside>
   <div id="pad" aria-label="방향판">${Object.keys(dir).map((d,i)=>'<button tabindex="-1" data-dir="'+d+'" aria-label="'+['위','왼쪽','오른쪽','아래'][i]+'">'+ic('arrow')+'</button>').join('')}<i></i></div>
@@ -30,7 +30,7 @@ function enterArea(id,resume=false,from=-1){
   <div class="actions"><button data-a="atlas" class="atlasBtn">${ic('map')}<span>전도</span></button><button id="doIt" data-a="interact"></button></div>`;
  Object.assign(roam,{plane:$('#terrain'),body:$('#player'),img:$('#player img'),action:$('#doIt'),pad:$('#pad')});
  root.scrollTop=root.scrollLeft=0;
- hookPad();repaint();recordPosition();save();
+ hookPad();repaint();preloadFaces(id);recordPosition();save();
  animID=requestAnimationFrame(walkFrame);
  if(p.points>0)promptGrow();
 }
