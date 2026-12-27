@@ -11,7 +11,9 @@ const Score=(()=>{
   ['그림자의 궁정','두 번째 목도리'],
   ['눈 위의 달','그믐의 질주'],
   ['별이 잠든 호수','백호의 시험'],
-  ['옥빛 메아리','봉인의 수호자']
+  ['옥빛 메아리','봉인의 수호자'],
+  ['벚꽃 뱃길','파도를 베다'],['대숲의 발소리','여우불의 춤'],['일곱 밤의 축제','천둥 북소리'],
+  ['눈 내리는 참배길','서리꽃'],['붉은 달의 그림자','가면을 가르는 검']
  ];
  const tracks=new Map();
  function add(key,name,place,kind,artwork,file='music/'+key){
@@ -19,6 +21,7 @@ const Score=(()=>{
  }
  add('title','막차 너머','별길','제목',art('title'),'journey');
  add('atlas','해온을 걷다','해온 전도','여정',art('map'));
+ add('east','여덟 번째 아침','아카츠키 열도','전도',art('east/chart'));
  titles.forEach(([field,duel],i)=>{
   const site=places[i],picture=fieldArt(lands[i].bg);
   add('f'+i,field,site.name,'탐험',picture);
@@ -113,10 +116,10 @@ const Score=(()=>{
   })
  }
  function sceneChange(next,id){
-  const key=next==='fight'?'b'+id:next==='world'?'atlas':
+  const key=next==='fight'?'b'+id:next==='dawn'?'east':next==='world'?(id>=10?'east':'atlas'):
    next==='choose'?'f8':['roam','story','won','lost'].includes(next)&&id!=null?'f'+id:'title';
   if(key!==scene){
-   if(next==='fight'||next==='roam'&&scene!=='b'+id&&scene!=='atlas')positions.delete(key);
+   if(next==='fight'||next==='roam'&&scene!=='b'+id&&scene!=='atlas'&&scene!=='east')positions.delete(key);
    scene=key
   }
   sync();
@@ -147,7 +150,8 @@ const Score=(()=>{
  }
  function room(){
   let list='<div class="albumPair">'+row('title')+row('atlas')+'</div>';
-  for(const id of [0,1,9,2,3,4,5,6,7,8]){
+  for(const id of [0,1,9,2,3,4,5,6,7,8,...eastIds]){
+   if(id===10)list+='<div class="albumPair regionTitle"><b>제2부 · 붉은 달의 열도</b>'+row('east')+'</div>';
    list+='<div class="albumPair"><b>'+places[id].name+'</b>'+row('f'+id)+row('b'+id)+'</div>'
   }
   popup('별길 음악실','<section id="album"><div class="songArt"><div aria-live="polite"><small></small><h3></h3></div>'+

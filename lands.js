@@ -89,5 +89,5 @@ function canStand(a,x,y,items){
  return floorAt(a,x,y)&&!items.some(o=>o.kind!=='gate'&&o.kind!=='final'&&((o.x-x)/20)**2+((o.y-y)/14)**2<1)
 }
 function locked(who,o){
- return (o.kind==='gate'&&!openTo(who,o.to))||(o.kind==='final'&&!done(who,8))||(o.item==='jade'&&!done(who,9))
+ return (o.kind==='sunrise'&&!done(who,14))||(o.kind==='gate'&&!openTo(who,o.to))||(o.kind==='final'&&!done(who,8))||(o.item==='jade'&&!done(who,9))
 }

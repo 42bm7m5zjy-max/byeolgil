@@ -36,7 +36,7 @@ function selfTalk(){
  '물 위로 불빛이 이어진다. 막차의 창문처럼 하나씩.',
  f.jade?'노리개가 손안에서 뛴다. 이 온기를 백운 어르신께도 전하고 싶다.':'발밑에서 낮은 울림이 들린다. 저 푸른 돌들이 서로를 부르고 있는 걸까?'
  ];
- portraitDialog(0,playerName(),lines[area],'Lv. '+p.level+'　'+skillInfo(p).name+'　·　'+places[area].name,btn('일행과 장비','party','primary','bag'))
+ portraitDialog(0,playerName(),lines[area]||places[area].desc,'Lv. '+p.level+'　'+skillInfo(p).name+'　·　'+places[area].name,btn('일행과 장비','party','primary','bag'))
 }
 function greet(o,line,bonus,shopper){
  let id=likeness[o.name];

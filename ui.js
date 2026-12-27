@@ -1,10 +1,11 @@
 function fight(i){
  change('fight',i);battle=begin(p,i);
- let s=places[i];root.innerHTML='<div class="field" style="background-image:url('+art('stage'+s.stage)+')"><div class="topgradient"></div>'+particles(25)+
+ let s=places[i];root.innerHTML='<div class="field" style="background-image:url('+eastArt(s.stage)+')"><div class="topgradient"></div>'+particles(25)+
  '<div class="fightTop"><span>'+ic('compass')+s.name+'</span><span id="turn"></span></div>'+
  '<div class="opponent pane" id="foestats"></div>'+
  '<div class="arena"><div class="veil"></div><div class="units">'+(done(p,0)?'<div id="yun" class="unit">'+char(1,'연')+'</div>':'')+
  (done(p,3)?'<div id="fox" class="unit">'+char(2,'미르')+'</div>':'')+
+ (done(p,10)?'<div id="kasumi" class="unit">'+char(14,'카스미')+'</div>':'')+
  '<div id="hero" class="unit">'+char(0,playerName())+'</div>'+
  '<div id="foe" class="unit enemy'+i+'">'+char(s.sprite,s.enemy)+'</div></div><canvas aria-hidden="true"></canvas><div class="readout" aria-hidden="true"></div></div></div>'+
  '<section class="controls"><div id="health"></div><div id="orders"></div></section>';
@@ -16,9 +17,14 @@ function renderFight(){
  $('#foestats').innerHTML=statusBar(s.enemy,b.foe,s.hp,'enemy')+'<div class="intent '+(t.move==='h'?'warning':'')+'">'+ic(t.move==='h'?'fire':t.move==='g'?'shield':'sword')+t.text+' · '+t.d+' 피해</div>';
  $('#health').innerHTML='<div class="identity"><b>'+playerName()+'</b><span>Lv. '+p.level+'</span></div>'+
  statusBar('체력',b.hp,maxHP(p),'life')+'<div class="mp"><span>기력</span><div>'+[1,2,3,4,5].map(n=>'<i class="'+(n<=b.mp?'filled':'')+'"></i>').join('')+'</div><small>'+b.mp+' / 5</small></div>';
+ const extra=technique(p);
  let hints=['피해 '+power(p)+' · 기력 +1','피해 '+skill.damage+' · 기력 −3','피해 감소 · 기력 +2','회복 '+Math.ceil(maxHP(p)*.55)+' · '+b.pots+'개'];
+ const labels=['베기',skill.name,'방어','약초'];
+ if(extra){
+  labels.push(extra.name);hints.push('피해 '+extra.damage+' · 기력 −4')
+ }
  $('#orders').innerHTML='<div class="log" aria-live="polite">'+(b.log||'전투 시작 · 적의 다음 행동을 살피세요.')+'</div><div class="advice '+(t.move==='h'?'warning':'')+'">'+t.tip+'</div>'+
- '<div class="acts">'+['베기',skill.name,'방어','약초'].map((a,i)=>btn(a+'<small>'+hints[i]+'</small>','act:'+i,'act '+(i===2&&t.move==='h'?'recommended':''),['sword','star','shield','leaf'][i],(i===1&&b.mp<3)||(i===3&&(!b.pots||b.hp>=maxHP(p))))).join('')+'</div>'
+ '<div class="acts">'+labels.map((a,i)=>btn(a+'<small>'+hints[i]+'</small>','act:'+i,'act '+(i===2&&t.move==='h'?'recommended':''),['sword','star','shield','leaf',pathFor(p)?.icon][i],(i===4&&b.mp<4)||(i===1&&b.mp<3)||(i===3&&(!b.pots||b.hp>=maxHP(p))))).join('')+'</div>'
 }
 async function act(a){
  if(lock||mode!=='fight'||battle.finished)return;
@@ -38,22 +44,22 @@ async function act(a){
 }
 function result(title,html,kind=''){
  let s=places[battle.id];change(kind==='loss'?'lost':'won',battle.id);
- root.innerHTML='<div class="scene" style="background-image:url('+art('stage'+s.stage)+')"></div><div class="overlay"></div>'+particles(40)+
+ root.innerHTML='<div class="scene" style="background-image:url('+eastArt(s.stage)+')"></div><div class="overlay"></div>'+particles(40)+
  '<div class="pane result '+kind+'"><span class="tag">'+s.name+'</span><h1>'+title+'</h1>'+ornament()+html+'</div>'
 }
 function victory(){
  let r=rewards,s=places[battle.id];effect('win');
  result('승리','<div class="spoils"><span>경험치 +'+r.xp+'</span><span>'+ic('gold')+r.gold+' 냥</span></div>'+
  (r.first?'<div class="earned">'+ic('star')+s.prize+'</div>':'')+
- (r.up?'<h3>레벨 상승　Lv. '+(p.level-1)+' → '+p.level+'</h3><p>공격력 +2　 체력 +10</p><p class="muted">추가로 키울 능력을 선택하세요.</p>'+growButtons():btn('탐험 계속하기','after','wide primary','compass')))
+ (r.up?'<h3>레벨 상승　Lv. '+(p.level-1)+' → '+p.level+'</h3><p>'+(eastern(p)?'공격력 +4　 체력 +18':'공격력 +2　 체력 +10')+'</p><p class="muted">추가로 키울 능력을 선택하세요.</p>'+growButtons():btn('탐험 계속하기','after','wide primary','compass')))
 }
 function growButtons(){return '<div class="choices">'+btn('공격력 +2','grow:0','','sword')+btn('체력 +14','grow:1','','shield')+'</div>'}
 function promptGrow(){popup('남은 성장 기회','<p>추가로 키울 능력을 선택하세요.</p>'+growButtons())}
 function afterFight(){
  let id=battle.id;
  if(!rewards.first){enterArea(id,true);return}
- let tail=()=>id===8?finale():enterArea(id,true);
- talk(id,aftermath[id],tail,id===8?'선택의 순간':'탐험 계속하기')
+ let tail=()=>id===8?finale():id===14?eastFinal():enterArea(id,true);
+ talk(id,aftermath[id],tail,id===8?'선택의 순간':id===14?'새벽의 종 울리기':'탐험 계속하기')
 }
 function loss(){
  result('잠시 숨을 고르며','<p>강타를 예고하면 방어하세요. 기력을 모으고 반격할 수 있습니다.</p><p class="muted">사용한 약초와 체력이 모두 복구됩니다.</p>'+
@@ -74,7 +80,7 @@ function ending(i){
  '<div class="pane result"><span class="tag">여정의 끝</span><h1>'+v.name+'</h1>'+ornament()+
  '<div class="roster">'+char(0)+char(1)+(done(p,3)?char(2):'')+'</div>'+
  '<h3>'+playerName()+' · Lv. '+p.level+'</h3><p class="muted">승리 '+p.won+'회　토벌 '+p.cleared.length+'/10　결말 '+p.entries.length+'/3</p>'+
- btn('계속 탐험하기','explore','primary wide','map')+btn('제목 화면으로','leave','plain wide')+'</div>'
+ btn('2부 · 붉은 달의 열도','east','wide eastBtn','anchor')+btn('계속 탐험하기','explore','primary wide','map')+btn('제목 화면으로','leave','plain wide')+'</div>'
  },'여정 마치기',v.bg,false)
 }
 function perform(action){
@@ -96,6 +102,8 @@ function perform(action){
  case 'menu':menu();break;
  case 'display':popup('화면 설정',btn('움직임 줄이기 전환','motion','wide','star')+btn('닫기','close','wide primary'));break;
  case 'motion':document.body.classList.toggle('reduce');closePopup();break;
+ case 'east':eastStart();break;
+ case 'sail':sail(z);break;
  case 'new':setup();break;
  case 'reset':setup(true);break;
  case 'school':firstChoice=i;$$('.school').forEach((el,k)=>{el.classList.toggle('selected',k===i);el.setAttribute('aria-pressed',String(k===i))});break;
@@ -133,7 +141,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.target.tagName==='INPUT'){if(e.target.id==='pname'&&e.key==='Enter'){e.preventDefault();perform('begin')}return}
  if(lock)return;
- if(!modal.open&&mode==='fight'&&/^[1-4]$/.test(e.key)){e.preventDefault();perform('act:'+(+e.key-1));return}
+ if(!modal.open&&mode==='fight'&&/^[1-5]$/.test(e.key)){e.preventDefault();perform('act:'+(+e.key-1));return}
  let what=modal.open?modal:root;
  const options=[...what.querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetHeight);
  if(!options.length)return;
@@ -146,4 +154,3 @@ document.addEventListener('keydown',e=>{
  }
 });
 home();
-

@@ -28,7 +28,7 @@ function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{storage=
 p=load(key);
 if(!p||!Array.isArray(p.cleared)||!Number.isInteger(p.at)||!places[p.at]||typeof p.name!=='string')p=null;
 const playerName=()=>p.name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function save(){write(key,p);if(!storage)toast('저장 공간을 사용할 수 없어 이 창에서만 진행됩니다.')}
+function save(){if(eastern(p)){expedition=p;write(eastKey,p)}else{original=p;write(key,p)}if(!storage)toast('저장 공간을 사용할 수 없어 이 창에서만 진행됩니다.')}
 function toast(text){let n=$('#note');n.textContent=text;n.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('on'),2400)}
 let audible=load('bgm')!==false,ctx;
 function effect(type='touch'){
@@ -51,11 +51,11 @@ function particles(n=32){
  return '<div class="motes" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i style="left:'+(i*53.3%100)+'%;top:'+(i*7.32%105)+'%;animation-delay:-'+(i*1.25%11)+'s;animation-duration:'+(5+i%8)+'s"></i>').join('')+'</div>'
 }
 function home(){
- clearTimeout(travelTimer);lock=false;change('home');
+ clearTimeout(travelTimer);lock=false;change('home');p=original;
  root.innerHTML='<div class="sunset"></div><div class="shade"></div>'+particles(54)+'<div class="shoot"></div>'+
  '<div class="titleBox"><h1><img src="'+art('logo')+'" alt="별길"></h1><div class="subtitle"><i></i>이계의 방랑자<i></i></div>'+
- '<nav class="start">'+(p?btn('이어하기','continue','primary','compass'):'')+
- btn('새로운 여정','new',p?'':'primary','sword')+btn('모험 안내','guide','','book')+'</nav></div>';
+ '<nav class="start">'+(p?btn('1부 이어하기','continue','primary','compass'):'')+
+ btn('1부 새 여정','new',p?'':'primary','sword')+btn('2부 · 붉은 달의 열도','east','eastBtn','anchor')+btn('모험 안내','guide','','book')+'</nav></div>';
 }
 function popup(title,content){
  if(mode==="roam")brake();
@@ -65,28 +65,28 @@ function popup(title,content){
 }
 function closePopup(){if(modal.open)modal.close()}
 function guide(){
- popup('모험 안내','<div class="help"><h3>'+ic('map')+'마을과 던전 탐험</h3><p>방향키·WASD 또는 화면 왼쪽 방향판으로 걸으세요. 인물을 직접 누르거나 가까이 가서 스페이스·Enter 또는 오른쪽 금빛 버튼을 누르면 대화하거나 상자를 엽니다. 출구에서도 같은 버튼으로 이동합니다.</p><h3>길 찾기</h3><p>나침반(I)으로 이곳의 지형과 목표를 확인하세요. 책(Q)은 의뢰와 보물을 기록합니다. 전도(M)에서 열린 지역으로 빠르게 이동할 수 있어요. 달솔숲 동쪽 청옥굴과 남쪽 숨비섬에는 특별한 보상이 있습니다.</p>'+
+ popup('모험 안내','<div class="help"><h3>'+ic('map')+'마을과 던전 탐험</h3><p>방향키·WASD 또는 화면 왼쪽 방향판으로 걸으세요. 인물을 직접 누르거나 가까이 가서 스페이스·Enter 또는 오른쪽 금빛 버튼을 누르면 대화하거나 상자를 엽니다. 출구에서도 같은 버튼으로 이동합니다.</p><h3>2부 · 붉은 달의 열도</h3><p>제목 화면에서 2부를 고르세요. 사쿠라항의 다이고에게 전직하고, 전투 중 기력 4를 모아 5번으로 직업 기술을 씁니다. 기록은 1부와 별도로 저장됩니다.</p><h3>길 찾기</h3><p>나침반(I)으로 이곳의 지형과 목표를 확인하세요. 책(Q)은 의뢰와 보물을 기록합니다. 전도(M)에서 열린 지역으로 빠르게 이동할 수 있어요. 달솔숲 동쪽 청옥굴과 남쪽 숨비섬에는 특별한 보상이 있습니다.</p>'+
  '<h3>'+ic('cross')+'턴제 전투</h3><p>베기는 기력 1을 채우고, 검술은 기력 3을 씁니다. 적의 강타를 방어하면 피해가 줄고 반격할 수 있습니다. 약초는 체력의 55%를 회복합니다.</p>'+
  '<h3>'+ic('star')+'성장과 저장</h3><p>전투를 마치면 체력이 가득 찹니다. 경험치 100마다 능력을 키우고, 장터에서 장비를 강화하세요. 진행 상황은 이 브라우저에 자동 저장됩니다.</p>'+
  '<p class="muted">선택은 방향키와 Enter, 전투는 숫자 1~4, 메뉴는 Esc로 조작할 수 있습니다.</p></div>'+btn('확인','close','primary wide'))
 }
 function setup(reset=false){
- if(p&&!reset){popup('새로운 여정','<p>시작하면 '+playerName()+'의 기존 여정이 새 기록으로 교체됩니다.</p><div class="choices">'+btn('기존 여정 유지','close')+btn('새로 시작','reset','primary')+'</div>');return}
+ if(p&&!reset){popup('새로운 여정','<p>시작하면 '+playerName()+'의 1부 기록이 새 여정으로 교체됩니다.</p><div class="choices">'+btn('기존 여정 유지','close')+btn('새로 시작','reset','primary')+'</div>');return}
  firstChoice=0;
  popup('방랑자의 이름','<div class="namebox">'+char(0)+'<div><label for="pname">이름</label><input id="pname" maxlength="8" value="하진" placeholder="하진" autocomplete="off" spellcheck="false"></div></div>'+
  '<h3>처음 익힐 검술</h3><div class="schools">'+schools.map((s,i)=>'<button class="school '+(i?'':'selected')+'" data-a="school:'+i+'" aria-pressed="'+!i+'">'+ic(i?'moon':'star')+'<span><b>'+s.name+'</b><small>'+s.desc+'</small></span></button>').join('')+'</div>'+btn('여정 시작','begin','primary wide'))
 }
 function menu(){
  popup('여정 메뉴','<div class="vstack">'+btn('게임으로 돌아가기','close','primary','compass')+ (mode==='roam'?fieldMenu():'')+(mode==='fight'?btn('전투에서 물러나기','flee','','map'):'')+
- btn('음악실','album','','music')+btn('모험 안내','guide','','book')+(document.fullscreenEnabled?btn(document.fullscreenElement?'전체 화면 종료':'전체 화면','full','','full'):'')+
+ (!eastern(p)&&p?.entries?.length&&mode==='roam'?btn('2부로 출항','east','','anchor'):'')+btn('음악실','album','','music')+btn('모험 안내','guide','','book')+(document.fullscreenEnabled?btn(document.fullscreenElement?'전체 화면 종료':'전체 화면','full','','full'):'')+
  btn('제목 화면으로','leave','','house')+'</div><p class="muted small">'+(storage?'이 브라우저에 자동 저장됩니다. 전투 중 나가면 해당 전투를 처음부터 진행합니다.':'현재 브라우저에 저장할 수 없습니다.')+'</p>')
 }
 function talk(id,lines,then,last='전투 시작',bg='',allowSkip=true){
- change('story',lines===stories[0]||!allowSkip?null:id);frame=0;dialogue={id,lines,then,last,bg,allowSkip};showLine()
+ change('story',lines===stories[0]||(!allowSkip&&id<10)?null:id);frame=0;dialogue={id,lines,then,last,bg,allowSkip};showLine()
 }
 function showLine(){
  let {id,lines,last,bg,allowSkip}=dialogue;
- let line=lines[frame],who=line[0]==='나'?playerName():line[0],image=line[2]||bg||'stage'+places[id].stage;
+ let line=lines[frame],who=line[0]==='나'?playerName():line[0],image=line[2]||bg||eastScene(places[id].stage);
  if(lines===stories[0]&&frame===3)Score.sceneChange('story',id);
  const isTrain=image==='train',isLast=frame===lines.length-1;
  const whoId=({'나':0,'연':1,'미르':2,'백호':8,'검객':7,'돌지기':6})[line[0]];
@@ -100,7 +100,7 @@ function showLine(){
 function next(){if(frame+1<dialogue.lines.length){frame++;showLine()}else dialogue.then()}
 function go(id){if(!done(p,id)){talk(id,stories[id],()=>fight(id))}else fight(id)}
 function journey(){if(!p.travel&&!done(p,0))talk(0,stories[0],()=>enterArea(0),'마을 탐험');else enterArea(travel(p).area,true)}
-function buttonGrid(){return '<div class="menurow">'+btn('복귀','backfield','','compass')+btn('장터','shop','','gold')+btn('기록','journal','','book')+'</div>'}
+function buttonGrid(){if(eastern(p))return '<div class="menurow">'+btn('복귀','backfield','','compass')+btn('장터','shop','','gold')+btn('수첩','eastbook','','book')+'</div>';return '<div class="menurow">'+btn('복귀','backfield','','compass')+btn('장터','shop','','gold')+btn('기록','journal','','book')+'</div>'}
 const statusBar=(name,v,max,c)=>'<div class="val"><span>'+name+'</span><b>'+v+' <small>/ '+max+'</small></b></div><div class="bar '+c+'"><i style="width:'+Math.min(100,v/max*100)+'%"></i></div>';
 function teamPreview(){
  return '<div class="roster">'+char(0,playerName())+char(1,'연')+(done(p,3)?char(2,'미르'):'')+'</div>'+
@@ -111,7 +111,7 @@ function questInfo(i){
  let site=places[i],cleared=done(p,i),ready=openTo(p,i);
  let objective=(cleared&&i===8)?'결말을 다시 선택할 수 있다.':cleared?'이 지역의 이야기를 마쳤다.':ready?site.quest:places[site.prev].name+'의 이야기를 먼저 마치자.';
  let action=travel(p).area===i?'탐험으로 복귀':'이곳으로 이동';
- return '<div class="placeArt" style="background-image:url('+art('stage'+site.stage)+')">'+(i?char(site.sprite,site.enemy):'')+'</div><div class="placeInner">'+
+ return '<div class="placeArt" style="background-image:url('+eastArt(site.stage)+')">'+(i?char(site.sprite,site.enemy):'')+'</div><div class="placeInner">'+
  '<div class="placeTitle"><h2>'+site.name+'</h2><small>'+(cleared?'답사 완료':i===3?'선택 여정':'권장 Lv. '+site.level)+'</small></div>'+
  '<p class="description">'+site.desc+'</p><div class="objective">'+ic(ready?'star':'lock')+'<span>'+objective+'</span></div>'+
  '<div class="prize">'+(i!==0?site.enemy+'  ·  ':'')+(cleared?(i===0?'장터 이용 가능':i===8?'여정 완료':'경험치 +25'):site.prize)+'</div>'+
@@ -127,6 +127,7 @@ function createAtlas(){
  places.slice(0,9).map((_,i)=>pin(i)).join('')+'<div id="walker" style="top:'+places[p.at].y+'%;left:'+places[p.at].x+'%">'+char(0,'현재 위치')+'</div>'
 }
 function world(id=nextGoal(p)){
+ if(eastern(p)){eastAtlas(id>=10?id:p.at);return}
  lock=false;change('world');selected=id;
  let light=[2,5,7].filter(i=>done(p,i)).length;
  root.innerHTML='<div class="atlasbg"></div><div class="atlas" role="group" aria-label="해온 지도">'+createAtlas()+'</div>'+
@@ -136,7 +137,7 @@ function world(id=nextGoal(p)){
  if(p.points>0)promptGrow()
 }
 function mark(id){
- selected=id;$$('.pin').forEach((el,k)=>el.classList.toggle('chosen',id===k));
+ selected=id;$$('.pin').forEach((el,k)=>el.classList.toggle('chosen',id===(eastern(p)?k+10:k)));
  $('#place').innerHTML=questInfo(id)
 }
 function depart(id){
@@ -149,7 +150,9 @@ function depart(id){
 }
 function party(){
  const s=skillInfo(p);
- popup('일행과 장비','<section class="party"><div class="partyHeadline">'+portrait(0,playerName())+'<div><small>이계의 방랑자</small><h2>'+playerName()+' <small>Lv. '+p.level+'</small></h2>'+statusBar('경험치',p.xp,100,'xp')+'</div></div><div class="stats"><span>'+ic('sword')+power(p)+'</span><span>'+ic('shield')+maxHP(p)+'</span><span>'+ic('gold')+p.gold+'</span></div>'+'</section><div class="infoList">'+
+ popup('일행과 장비','<section class="party"><div class="partyHeadline">'+portrait(0,playerName())+'<div><small>'+(pathFor(p)?.name||'이계의 방랑자')+'</small><h2>'+playerName()+' <small>Lv. '+p.level+'</small></h2>'+statusBar('경험치',p.xp,100,'xp')+'</div></div><div class="stats"><span>'+ic('sword')+power(p)+'</span><span>'+ic('shield')+maxHP(p)+'</span><span>'+ic('gold')+p.gold+'</span></div>'+'</section><div class="infoList">'+
+ (pathFor(p)?'<div><b>'+ic(pathFor(p).icon)+technique(p).name+'</b>피해 '+technique(p).damage+' · 기력 4</div><p class="muted small">'+pathFor(p).desc+'</p>':'')+
+ (done(p,10)?'<div><b>'+portrait(16,'카스미','badgeFace')+'카스미</b>홀수 턴에 '+kunai(p)+' 피해</div>':'')+
  '<div><b>'+ic('star')+s.name+'</b><span>피해 '+s.damage+(s.heal?' · 회복 '+s.heal:'')+'</span></div><div><b>별철 검 +'+p.weapon+'</b>공격력 +'+p.weapon*3+'</div>'+
  '<div><b>두루마기 +'+p.armor+'</b>체력 +'+p.armor*12+'</div><div><b>약초</b>'+p.potions+'개</div>'+
  (travel(p).flags.jade?'<div><b>청옥 노리개</b>체력 +8</div>':'')+(travel(p).flags.blessing?'<div><b>백운의 검결</b>공격력 +2</div>':'')+
@@ -162,9 +165,10 @@ function shop(){
  goods.map((name,k)=>{let c=cost(p,k);return '<button data-a="buy:'+k+'" class="shopItem" '+(p.gold<c?'disabled':'')+'>'+ic(['sword','shield','leaf'][k])+'<span>'+name+'<small>'+['공격력 +3 · 현재 +'+p.weapon+'단계','체력 +12 · 현재 +'+p.armor+'단계','체력 55% 회복 · 보유 '+p.potions+'개'][k]+'</small></span><b>'+(isFinite(c)?c+' 냥':'최고 단계')+'</b></button>'}).join('')+'</div><p class="muted small">지나온 지역에서 다시 싸우면 경험치와 돈을 더 얻습니다.</p>'+btn('장터 나가기','close','wide'))
 }
 function journal(){
+ if(eastern(p)){eastBook();return}
  let next=nextGoal(p);let completed=p.ending!=null,site=places[next];
  popup('여정 기록','<h3 class="center">'+(completed?'결말 · '+ends[p.ending].name:'다음 행선지 · '+site.name)+'</h3>'+
  '<p class="muted center">'+(completed?'하늘못에서 다른 결말을 볼 수 있습니다.':site.quest)+'</p>'+
- '<div class="infoList">'+places.map((s,i)=>'<div class="'+(done(p,i)?'':'muted')+'"><b>'+ic(done(p,i)?'check':openTo(p,i)?'compass':'lock')+s.name+'</b>'+(done(p,i)?s.prize:openTo(p,i)?'방문 가능':'미개방')+'</div>').join('')+'</div>'+
+ '<div class="infoList">'+places.slice(0,10).map((s,i)=>'<div class="'+(done(p,i)?'':'muted')+'"><b>'+ic(done(p,i)?'check':openTo(p,i)?'compass':'lock')+s.name+'</b>'+(done(p,i)?s.prize:openTo(p,i)?'방문 가능':'미개방')+'</div>').join('')+'</div>'+
  btn('지도에서 보기','show:'+next,'primary wide','map'))
 }

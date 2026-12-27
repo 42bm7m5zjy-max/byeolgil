@@ -14,7 +14,7 @@ const arrivals={
 };
 function enterArea(id,resume=false,from=-1){
  if(!lands[id]||!openTo(p,id))return;
- closePopup();lock=false;change('roam',id);
+ closePopup();lock=false;change('roam',id);if(id>=10)root.classList.add('isles','land'+id);
  const t=travel(p),m=lands[id],pos=(resume&&t.area===id&&t.pos)||arrivals[from+'-'+id]||m.start;
  t.area=id;p.at=id===9?1:id;
  if(!t.visited.includes(id))t.visited.push(id);
@@ -23,7 +23,7 @@ function enterArea(id,resume=false,from=-1){
  root.innerHTML=`<div class="under" style="background-image:url(${fieldArt(m.bg)})"></div>
   <div id="terrain" style="background-image:url(${fieldArt(m.bg)})">
   <div id="scenery"></div><button id="player" data-a="self" aria-label="${playerName()} · 내 이야기"><b></b><img draggable="false" alt="${playerName()}"></button></div>
-  <div class="corners"></div><section id="task"></section>
+  ${id>=10?particles(24):''}<div class="corners"></div><section id="task"></section>
   <aside class="fieldTools">${round('주변 지도 · I','local','compass')}${round('탐험 수첩 · Q','quests','book')}</aside>
   <div id="pad" aria-label="방향판">${Object.keys(dir).map((d,i)=>'<button tabindex="-1" data-dir="'+d+'" aria-label="'+['위','왼쪽','오른쪽','아래'][i]+'">'+ic('arrow')+'</button>').join('')}<i></i></div>
   <div class="keyHelp">방향키로 이동　·　Space로 행동　·　M 전도</div>
@@ -36,15 +36,15 @@ function enterArea(id,resume=false,from=-1){
 }
 function objectImage(o){
  let t=travel(p);
- return o.kind==='beast'?art('c'+places[roam.id].sprite):o.kind==='npc'?sprite(o.s):o.kind==='box'?sprite(t.opened.includes(o.key)?13:12):o.kind==='seal'?sprite(14):null;
+ return o.kind==='beast'?art('c'+places[roam.id].sprite):o.kind==='npc'?(o.s===15&&roam.id>=10?art('c14'):sprite(o.s)):o.kind==='box'?sprite(t.opened.includes(o.key)?13:12):o.kind==='seal'?sprite(14):null;
 }
 function isQuest(o){
  let f=travel(p).flags;
- return (o.role==='child'&&!f.toyDone)||(o.role==='elder'&&!f.blessing)
+ return (o.role==='master'&&!pathFor(p))||(o.role==='bells'&&!f.festival)||(o.role==='child'&&!f.toyDone)||(o.role==='elder'&&!f.blessing)
 }
 function objectMarkup(o){
  let t=travel(p),url=objectImage(o),lockIt=locked(p,o),opened=t.opened.includes(o.key),light=o.side&&t.flags[o.side];
- const mark=isQuest(o)?'<i class="questTag">'+((o.role==='child'?t.flags.toy:t.flags.jade)?'?':'!')+'</i>':'';
+ const mark=isQuest(o)?'<i class="questTag">'+((o.role==='bells'?bellCount()===3:o.role==='child'?t.flags.toy:t.flags.jade)?'?':'!')+'</i>':'';
  let desc=o.kind==='box'?'':'<span>'+mark+(o.role==='shop'?ic('gold'):'')+o.name+(light?' ✓':'')+'</span>';
  return `<div id="pt-${o.key}" data-a="target:${o.key}" class="placeObj ${o.kind} ${lockIt?'closed':''} ${opened?'opened':''} ${light?'awake':''}" style="left:${o.x}px;top:${o.y}px;z-index:${Math.floor(o.y)}">${desc}${url?'<img alt="'+o.name+'" draggable="false" src="'+url+'">':'<div class="portal">'+ic(lockIt?'lock':'star')+'</div>'}${o.kind==='box'&&!opened?'<i class="sparkle">'+ic(lockIt?'lock':'star')+'</i>':''}</div>`
 }
@@ -84,7 +84,7 @@ function renderPlayer(moving){
  r.body.style.left=r.x+'px';r.body.style.top=r.y+'px';r.body.style.zIndex=700;
  const w=root.clientWidth,h=root.clientHeight;
  const portrait=w/h<.94;
- const z=portrait?clamp((h-134)/600,.96,1.34):Math.max(Math.min(w/960,Math.max(1.03,h/480)),h/640,.87);
+ const z=portrait&&r.id>=10?clamp(w/524,.72,1.16):portrait?clamp((h-134)/600,.96,1.34):Math.max(Math.min(w/960,Math.max(1.03,h/480)),h/640,.87);
  const W=960*z,H=640*z;
  // Keep the player above the controls, even at a corner of the world.
  const v=h<490?72:100,top=Math.max(v+46*z-r.y*z,0),bottom=Math.min(h-(h<490?85:142)-r.y*z,0);
@@ -93,6 +93,7 @@ function renderPlayer(moving){
  ty=clamp(ty,Math.min((h-H)/2,0)+bottom,Math.max((h-H)/2,0)+top);
  if(r.y*z+ty<v+46*z)ty=v+46*z-r.y*z;
  if(r.y*z+ty>h-(h<490?85:142))ty=h-(h<490?85:142)-r.y*z;
+ if(portrait&&r.id>=10&&H<h-198)ty=(h-H)/2-18;
  r.plane.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+z+')';
 }
 function recordPosition(){

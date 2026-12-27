@@ -47,46 +47,54 @@ const ends=[
 ];
 const schools=[{name:'유성검',desc:'별빛으로 큰 피해를 준다.',ratio:2.35,heal:0},{name:'달빛검',desc:'공격하며 최대 체력의 20%를 회복한다.',ratio:1.7,heal:0.2}];
 function newPlayer(name,school){return {name,school,level:1,xp:0,hp:46,atk:9,gold:0,weapon:0,armor:0,potions:3,points:0,cleared:[],at:0,ending:null,won:0,entries:[]}}
-const done=(p,i)=>p.cleared.includes(i), openTo=(p,i)=>i===0||done(p,places[i].prev);
+const done=(p,i)=>p.cleared.includes(i), openTo=(p,i)=>i>=10?eastern(p)&&(i===10||done(p,places[i].prev)):!eastern(p)&&(i===0||done(p,places[i].prev));
 function nextGoal(p){return [0,1,2,4,5,6,7,8].find(i=>!done(p,i))??(!done(p,3)?3:8)}
-function power(p){return p.atk+p.weapon*3}
-function maxHP(p){return p.hp+p.armor*12}
+function power(p){return p.atk+p.weapon*3+(pathFor(p)?.atk||0)}
+function maxHP(p){return p.hp+p.armor*12+(pathFor(p)?.hp||0)}
 function skillInfo(p){const s=schools[p.school];return {name:(done(p,4)?'진 · ':'')+s.name,damage:Math.round(power(p)*(s.ratio+(done(p,4)?.45:0))),heal:Math.ceil(maxHP(p)*s.heal)}}
-function begin(p,id){let e=places[id];return {id,hp:maxHP(p),mp:3,pots:p.potions,foe:e.hp,turn:1,log:'',finished:false}}
+function technique(p){
+ const job=pathFor(p);if(!job)return null;
+ const awake=done(p,12);
+ return {name:(awake?'극 · ':'')+job.skill,damage:Math.round(power(p)*(job.ratio+(awake?.85:0))),heal:p.job===1?Math.ceil(maxHP(p)*.3):0}
+}
+function kunai(p){return Math.round(8+p.level*1.65)}
+function begin(p,id){let e=places[id];return {id,hp:maxHP(p),mp:eastern(p)?4:3,pots:p.potions,foe:e.hp,turn:1,log:'',finished:false}}
 function tell(b){
- const e=places[b.id],move=e.moves[(b.turn-1)%e.moves.length],factor=b.id===8&&b.foe<e.hp*.45?1.2:1;
+ const e=places[b.id],move=e.moves[(b.turn-1)%e.moves.length],factor=(b.id===8||b.id===14)&&b.foe<e.hp*.45?1.2:1;
  const d=Math.ceil(e.dmg*factor*({n:1,h:2.1,g:.55,s:.85})[move]);
  return {move,d,text:{n:'일반 공격',h:'강타 예고',g:'철벽 방어',s:'별빛 흡수'}[move],tip:{n:'공격하거나 검술을 사용하세요.',h:'방어하면 피해를 줄이고 반격합니다.',g:'검술은 적의 방어를 무시합니다.',s:'방어하지 않으면 기력을 2 잃습니다.'}[move]}
 }
 // Resolve one exchange first, then play its events. Only a win commits resources.
 function exchange(p,b,a){
- if(b.finished||a===1&&b.mp<3||a===3&&(!b.pots||b.hp>=maxHP(p)))return null;
- const info=tell(b),m=info.move,s=skillInfo(p),atk=power(p),guard=a===2;
- let hit=[atk,s.damage,m==='h'?Math.round(atk*1.4):0,0][a],heal=[0,s.heal,0,Math.ceil(maxHP(p)*.55)][a];
+ if(b.finished||a<0||a>4||a===4&&(!pathFor(p)||b.mp<4)||a===1&&b.mp<3||a===3&&(!b.pots||b.hp>=maxHP(p)))return null;
+ const info=tell(b),m=info.move,s=a===4?technique(p):skillInfo(p),atk=power(p),guard=a===2;
+ let hit=[atk,s.damage,m==='h'?Math.round(atk*1.4):0,0,s.damage][a],heal=[0,s.heal,0,Math.ceil(maxHP(p)*.55),s.heal][a];
  if(a===0&&m==='g')hit=Math.ceil(hit*.25);
  if(a===3)b.pots--;
- b.mp=Math.min(5,b.mp+[1,-3,2,0][a]);
+ b.mp=Math.min(5,b.mp+[1,-3,2,0,-4][a]);
  const bow=done(p,0)&&b.turn%2===0?Math.round(4+p.level*1.7):0;
  const fox=done(p,3)&&b.turn%3===0?Math.round(maxHP(p)*.12):0;
- b.foe=Math.max(0,b.foe-hit-bow);
- let damage=b.foe>0?(guard?Math.ceil(info.d*.15):info.d):0;
+ const ninja=done(p,10)&&b.turn%2?kunai(p):0;
+ b.foe=Math.max(0,b.foe-hit-bow-ninja);
+ const dodge=a===4&&p.job===2&&b.foe>0;
+ let damage=b.foe>0&&!dodge?(guard?Math.ceil(info.d*.15):info.d):0;
  const restore=Math.min(maxHP(p)-b.hp,heal+fox);
  b.hp=Math.max(0,b.hp+restore-damage);
  if(m==='s'&&!guard&&damage)b.mp=Math.max(0,b.mp-2);
- const pieces=[['베기',s.name,m==='h'?'반격':'방어','약초'][a]+(hit?' '+hit:''),bow?'연의 화살 '+bow:'',fox?'미르의 축복':'',restore?'회복 +'+restore:'',damage?'받은 피해 '+damage:''];
+ const pieces=[['베기',s.name,m==='h'?'반격':'방어','약초',s.name][a]+(hit?' '+hit:''),ninja?'카스미 '+ninja:'',dodge?'회피':'',bow?'연의 화살 '+bow:'',fox?'미르의 축복':'',restore?'회복 +'+restore:'',damage?'받은 피해 '+damage:''];
  b.log=pieces.filter(Boolean).join('  ·  ');
  b.turn++;b.finished=!b.hp||!b.foe;
- return {hit,bow,fox,damage,restore,guard}
+ return {hit,bow,fox,ninja,dodge,damage,restore,guard}
 }
 function reward(p,b){
  let i=b.id,first=!done(p,i),xp=first?100:25,gold=first?20+10*places[i].level:12+places[i].level;
  if(first)p.cleared.push(i);
  p.won++;p.potions=b.pots;p.xp+=xp;p.gold+=gold;p.at=i===9?1:i;
  const up=p.xp>=100;
- if(up){p.xp-=100;p.level++;p.hp+=10;p.atk+=2;p.points++}
+ if(up){p.xp-=100;p.level++;p.hp+=eastern(p)?18:10;p.atk+=eastern(p)?4:2;p.points++}
  return {first,up,gold,xp}
 }
 function grow(p,k){if(p.points<1)return;p.points--;if(k===0)p.atk+=2;else p.hp+=14}
 const goods=['별철 검 강화','두루마기 강화','약초 한 포기'];
-function cost(p,k){return k===2?12:[35,70,110,150][k?p.armor:p.weapon]??Infinity}
+function cost(p,k){return k===2?12:(eastern(p)?[35,70,110,150,170,190,210,230]:[35,70,110,150])[k?p.armor:p.weapon]??Infinity}
 function purchase(p,k){let price=cost(p,k);if(p.gold<price)return false;p.gold-=price;p[['weapon','armor','potions'][k]]++;return true}

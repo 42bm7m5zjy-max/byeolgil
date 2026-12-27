@@ -1,0 +1,122 @@
+.eastBtn{background:linear-gradient(165deg,#913e4b,#531a37 70%,#35192c);color:#ffe5ae}
+.start .eastBtn{border-color:#ffa89b;font-size:clamp(16px,min(1.35vw,2.45vh),21px);letter-spacing:.035em}
+.start:has(.eastBtn){width:81%;gap:clamp(7px,1.35dvh,14px);margin-top:clamp(18px,4dvh,46px)}
+.eastCover{border-radius:6px;border:1px solid #d5aa68;position:relative;background:linear-gradient(transparent 55%,#100824cf),url(art/east/cover.webp) center 28%/cover;height:clamp(100px,22dvh,205px)}
+.eastCover span{position:absolute;left:16px;bottom:10px;color:#ffe8ba;font:700 17px var(--display);text-shadow:0 2px 3px #160e31}
+.eastParty{display:flex;height:min(20vh,116px);justify-content:center;align-items:end;margin:20px 0}
+.eastParty img{height:90%;max-width:30%;object-fit:contain;object-position:bottom}
+.eastParty img:last-child{max-width:24%}
+.eastParty img[src*="/c2."]{height:50%}
+.eastern .atlasbg{background-image:linear-gradient(#080d23ae,#031525cf),url(art/east/chart.webp)}
+.eastMap{position:absolute;top:49%;left:35%;transform:translate(-50%,-50%);width:min(63vw,104dvh);aspect-ratio:1.5;background:url(art/east/chart.webp) center/100% 100%;box-shadow:0 0 32px #05091d,0 0 0 1px #dfad70;border-radius:7px}
+.eastNav{position:absolute;width:min(56vw,480px);bottom:max(1.6dvh,env(safe-area-inset-bottom));left:35%;transform:translateX(-50%)}
+.eastern #place{width:28%}
+.eastern .pin span{font-size:clamp(12px,1.5dvh,16px)}
+.eastern .pin b{background:#7f2731}.eastern .pin.locked b{background:#112439}
+.eastern .pin.completed b{background:#135051}
+.eastern .roads .available{stroke:#fff0a3;stroke-width:.7}
+.eastern .pin.chosen b{border-color:#ffdf94}
+.eastern .mapHeading{z-index:2}
+.eastern .menurow{margin-top:0}
+#kasumi{left:26%;bottom:22%;height:min(26%,12vw)}
+.arena:has(#kasumi) #hero{left:39%}
+.arena:has(#kasumi) #yun{left:10%;bottom:17%}
+.arena:has(#kasumi) #fox{left:21%;bottom:5%}
+.arena #foe.enemy14{height:min(43%,25vw)}
+.arena #foe.enemy13 img{animation:floatUp 3s infinite}
+.acts:has(.act:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.acts .act:nth-child(5){background:linear-gradient(155deg,#853449,#3b1c41);border-color:#ffbc96}
+.acts:has(.act:nth-child(5)) .act{flex-direction:column;gap:0;font-size:clamp(15px,1.4vw,19px);padding:7px 1px}
+.acts:has(.act:nth-child(5)) .ic{display:none}
+.acts:has(.act:nth-child(5)) small{font-size:clamp(12px,1vw,14px)}
+.albumPair.regionTitle{grid-template-columns:1fr 1fr;border-top:1px solid #fb9983;margin-top:8px}
+.regionTitle b{font-size:14px;color:#ffbdab}
+.albumPair:has([data-a="song:f12"]) b{font-size:13px}
+@media(max-aspect-ratio:4/5){
+ .start:has(.eastBtn){width:min(78vw,350px);margin-top:auto;gap:1dvh}
+ .start .eastBtn{font-size:clamp(16px,2.05dvh,21px)}
+}
+@media(max-width:890px) and (orientation:portrait),(max-width:960px) and (min-height:710px){
+ .eastern .mapHeading{height:43px;gap:5px}
+ .eastern .mapHeading h1{font-size:19px;letter-spacing:.03em}
+ .eastern .mapHeading span{font-size:13px}
+ .eastern .eastMap{left:50%;top:clamp(163px,33dvh,420px);width:min(96%,75dvh);--pin:clamp(24px,6.5vw,38px)}
+ .eastern .pin span{font-size:clamp(11px,2.9vw,15px);padding:2px 4px}
+ .eastern .pin{width:36px;height:36px}
+ .eastern #place{width:min(94%,550px);height:min(28dvh,235px);bottom:calc(70px + env(safe-area-inset-bottom))}
+ .eastern .placeInner{padding:12px 14px;align-content:center;row-gap:9px}
+ .eastern .description{display:block;grid-row:2;grid-column:1/-1;margin:0;font-size:14px}
+ .eastern .placeInner .btn{grid-row:1;min-height:40px;font-size:14px;flex-direction:row;gap:4px}
+ .eastern .objective{grid-column:1/-1}
+ .eastern .prize{display:block;margin:0;grid-column:1/-1}
+ .eastNav{left:50%;width:min(94%,550px);bottom:calc(12px + env(safe-area-inset-bottom))}
+ .arena:has(#kasumi) #hero{height:min(21vw,24%);bottom:8%;left:39%}
+ .arena:has(#kasumi) #yun{height:min(18vw,21%);bottom:20%;left:11%}
+ #kasumi{height:min(19vw,21%);left:28%;bottom:26%}
+ .arena:has(#kasumi) #fox{left:16%}
+ .arena #foe.enemy14,.arena #foe.enemy11,.arena #foe.enemy12{height:min(31vw,32%)}
+ .arena #foe.enemy13,.arena #foe.enemy10{height:min(27vw,31%)}
+ .acts:has(.act:nth-child(5)){grid-template-columns:repeat(4,1fr)}
+ .acts:has(.act:nth-child(5)) .act{font-size:15px;padding:6px 2px}
+ .acts:has(.act:nth-child(5)) small{font-size:11px;line-height:1.4;word-break:keep-all}
+ .acts .act:nth-child(5){grid-column:1/-1;min-height:39px}
+ .acts .act:nth-child(5) small{display:inline;margin-left:12px}
+}
+@media(max-width:480px){
+ .eastern .eastMap{top:31dvh}
+ .eastern .placeTitle{display:block}
+ .eastern .placeTitle small{font-size:12px}
+ .eastern .placeTitle h2{font-size:18px}
+ .eastern .mapHeading span{display:none}
+}
+@media(max-height:710px) and (orientation:portrait){
+ .eastern .prize,.eastern .description{display:none}
+ .eastern #place{height:118px}
+ .eastern .eastMap{top:36dvh}
+ .acts:has(.act:nth-child(5)) .act{font-size:14px;padding:3px;min-height:34px}
+ .controls:has(.act:nth-child(5)) .advice{font-size:13px}
+ .controls:has(.act:nth-child(5)) .log{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ .start:has(.eastBtn){gap:5px;margin-top:2dvh;width:min(96%,260px)}
+ .start .btn{padding:3px;min-height:clamp(31px,9.8dvh,42px);font-size:15px}
+ .start .eastBtn{font-size:14px}
+ .titleBox:has(.eastBtn){top:50%;width:min(37vw,55vh)}
+ .titleBox:has(.eastBtn) h1{width:80%}
+ .eastern .eastMap{top:48%;width:min(63vw,96dvh);--pin:25px}
+ .eastern .mapHeading h1{font-size:19px}
+ .eastNav .btn{min-height:34px;flex-direction:row;padding:4px}
+ .eastern #place{top:55%;max-height:72%}
+ .eastern .placeArt,.eastern .description{display:none}
+ .eastern .placeInner{padding:10px}
+ .eastern .placeTitle{display:block}
+ .acts:has(.act:nth-child(5)) .act{font-size:14px;min-height:36px;padding:3px}
+ .acts:has(.act:nth-child(5)) .act small{font-size:11px}
+ .controls:has(.act:nth-child(5)) .log{font-size:12px}
+}
+.isles .motes{z-index:1;overflow:hidden;pointer-events:none}
+.isles .motes i{height:6px;width:4px;background:#ffb1cb;box-shadow:0 0 4px #ffccdf;border-radius:75% 6%;animation-name:petalFall}
+.land11 .motes i{background:#aaeb60;box-shadow:0 0 6px #97ef75}
+.land12 .motes i,.land14 .motes i{background:#ff855a;box-shadow:0 0 7px #ffa038}
+.land13 .motes i{background:white;box-shadow:0 0 4px #dff8ff;border-radius:50%;width:4px;height:4px}
+@keyframes petalFall{0%{opacity:0;translate:65px -160px}25%,62%{opacity:.74}100%{opacity:0;translate:-55px 235px;rotate:310deg}}
+.isles .placeObj.npc img{height:60px}
+.isles #player img{height:63px}
+.isles .placeObj.npc{width:56px}
+.isles .under{filter:blur(21px) brightness(.36)}
+.isles #pad,.isles #task,.isles .actions,.isles .fieldTools{z-index:3}
+@media(max-aspect-ratio: 94/100){
+ .isles .placeObj>span{font-size:16px;background:#07192df5}
+ .isles .placeObj.npc img{height:66px}
+ .isles #player img{height:71px}
+ .isles .placeObj.box img{height:39px}
+ .isles .placeObj.beast img{height:77px}
+ .isles .placeObj .portal{width:42px;height:42px}
+ .isles #terrain{border-block:2px solid #ffdd9277}
+ .isles #task{max-width:calc(100% - 119px)}
+ .isles #task strong{font-size:15px}
+ .isles .motes{inset:14% 0 15%}
+}
+@media(max-width:365px){.isles #task strong{font-size:14px}.isles #task strong .ic{display:none}.isles #task small{font-size:10px}}
+@media(max-height:600px) and (orientation:landscape){.start:has(.eastBtn) .eastBtn{letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){.isles .motes{display:none}}

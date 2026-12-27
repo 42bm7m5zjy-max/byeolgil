@@ -1,4 +1,4 @@
-@font-face{font-family:Story;src:url(art/heading.woff?v=4) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Story;src:url(art/heading.woff?v=5) format("woff");font-weight:700;font-display:swap}
 :root{--gold:#ffdb8c;--bright:#fff1c5;--ink:#081526;--deep:#07142b;--line:#bc9760;--muted:#b8c8dc;--display:Story,'Noto Serif CJK KR','AppleMyungjo','Batang',serif;--safe:max(18px,env(safe-area-inset-top));color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:var(--ink);overflow:hidden}
