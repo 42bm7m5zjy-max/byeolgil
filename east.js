@@ -62,7 +62,7 @@ const pathsEast=[
  {name:'그림자무사',skill:'잔영난무',atk:15,hp:53,ratio:3.55,desc:'그림자로 공격하고 다음 일격을 피한다.',icon:'star'}
 ];
 const pathFor=who=>eastern(who)?pathsEast[who.job]:null;
-function eastScene(stage){return stage>=4?'east/'+['dawn','moon','grove','lanterns','shrine'][stage-4]:'stage'+stage}
+function eastScene(stage){return stage>=9?'east/n'+(stage-9):stage>=4?'east/'+['dawn','moon','grove','lanterns','shrine'][stage-4]:'stage'+stage}
 function eastArt(stage){return art(eastScene(stage))}
 function eastStart(){
  const cleared=original?.entries?.length>0;
@@ -70,7 +70,7 @@ function eastStart(){
  const desc=expedition?'저장 위치 · '+places[expedition.travel.area].name:cleared?'1부의 이름과 레벨, 검술, 동료와 장비를 그대로 이어받습니다.':'1부를 마치지 않아도 레벨 10의 하진으로 바로 시작할 수 있습니다.';
  popup('붉은 달의 열도','<div class="eastCover"><span>제2부　·　아카츠키 열도</span></div><p>'+desc+'</p>'+resume+
  btn(cleared?'1부 기록으로 출항':expedition?'2부 새로 시작':'2부 바로 시작','sail:'+(expedition?'confirm':'start'),(expedition?'':'primary ')+'wide','anchor')+
- '<p class="muted small">1부와 2부는 각각 따로 저장됩니다. 제목 화면에서 언제든 오갈 수 있습니다.</p>')
+ northEntry())
 }
 function sail(which){
  if(which==='confirm'){
@@ -113,11 +113,13 @@ function eastSpeak(o){
  portraitDialog(likeness[o.name],o.name,line,bonus,action)
 }
 function eastGoal(i){
+ if(i>=15)return northGoal(i);
  if(!pathFor(p))return '검성 다이고와 대화해 전직하기';
  if(!done(p,i))return i===10?'북문 앞 갑파 해적 격파':places[i].quest;
  return i===14?'성문 앞 새벽의 종 울리기':'북쪽 길로 '+places[i+1].name+' 이동'
 }
 function eastBook(){
+ if(p.northern)return northBook();
  const f=travel(p).flags,t=travel(p);
  popup('열도 탐험 수첩','<h3>세 방울의 약속　'+bellCount()+' / 3</h3><p>'+(f.festival?'축제의 불꽃을 보았다. 공격력 +5 · 체력 +25':bellCount()===3?'호타루 거리의 렌에게 돌아가자.':'사쿠라항과 호타루 거리, 유키 신사의 상자에서 꽃방울을 찾아 렌에게 전하자.')+'</p>'+
  '<div class="infoList">'+eastIds.map(i=>'<div><b>'+ic(done(p,i)?'check':openTo(p,i)?'compass':'lock')+places[i].name+'</b><span>'+lands[i].objects.filter(o=>o.kind==='box'&&t.opened.includes(o.key)).length+'/2　'+(done(p,i)?places[i].prize:places[i].enemy)+'</span></div>').join('')+'</div>'+(mode==='world'?'':btn('열도 전도','atlas','primary wide','map'))+btn('계속 걷기','close','wide'))
@@ -130,7 +132,7 @@ function eastFinal(){
   root.innerHTML='<div class="scene" style="background-image:url('+eastArt(4)+')"></div><div class="overlay"></div>'+particles(42)+
    '<div class="pane result"><span class="tag">제2부 · 붉은 달의 열도</span><h1>여덟 번째 아침</h1>'+ornament()+
    '<div class="eastParty">'+char(0)+char(1)+char(14)+(done(p,3)?char(2):'')+'</div><p>'+playerName()+' · '+pathFor(p).name+' Lv. '+p.level+'</p><p>열도 토벌 '+eastCount()+'/5　보물상자 '+travel(p).opened.length+'/10</p>'+
-   btn('열도 계속 탐험','explore','primary wide','compass')+btn('제목 화면으로','leave','plain wide')+'</div>'
+   northButton()+btn('열도 계속 탐험','explore','wide','compass')+btn('제목 화면으로','leave','plain wide')+'</div>'
  },'아침을 맞이한다','east/dawn',false)
 }
 function eastAtlas(id){

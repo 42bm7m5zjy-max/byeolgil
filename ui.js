@@ -14,7 +14,7 @@ function fight(i){
 function renderFight(){
  const b=battle,s=places[b.id],t=tell(b),skill=skillInfo(p);
  $('#turn').textContent=b.turn+' 턴';
- $('#foestats').innerHTML=statusBar(s.enemy,b.foe,s.hp,'enemy')+'<div class="intent '+(t.move==='h'?'warning':'')+'">'+ic(t.move==='h'?'fire':t.move==='g'?'shield':'sword')+t.text+' · '+t.d+' 피해</div>';
+ $('#foestats').innerHTML=statusBar(s.enemy,b.foe,s.hp,'enemy')+'<div class="intent '+(t.move==='h'||t.move==='f'?'warning':'')+'">'+ic(t.move==='h'?'fire':t.move==='g'?'shield':'sword')+t.text+' · '+t.d+' 피해</div>';
  $('#health').innerHTML='<div class="identity"><b>'+playerName()+'</b><span>Lv. '+p.level+'</span></div>'+
  statusBar('체력',b.hp,maxHP(p),'life')+'<div class="mp"><span>기력</span><div>'+[1,2,3,4,5].map(n=>'<i class="'+(n<=b.mp?'filled':'')+'"></i>').join('')+'</div><small>'+b.mp+' / 5</small></div>';
  const extra=technique(p);
@@ -23,8 +23,8 @@ function renderFight(){
  if(extra){
   labels.push(extra.name);hints.push('피해 '+extra.damage+' · 기력 −4')
  }
- $('#orders').innerHTML='<div class="log" aria-live="polite">'+(b.log||'전투 시작 · 적의 다음 행동을 살피세요.')+'</div><div class="advice '+(t.move==='h'?'warning':'')+'">'+t.tip+'</div>'+
- '<div class="acts">'+labels.map((a,i)=>btn(a+'<small>'+hints[i]+'</small>','act:'+i,'act '+(i===2&&t.move==='h'?'recommended':''),['sword','star','shield','leaf',pathFor(p)?.icon][i],(i===4&&b.mp<4)||(i===1&&b.mp<3)||(i===3&&(!b.pots||b.hp>=maxHP(p))))).join('')+'</div>'
+ $('#orders').innerHTML='<div class="log" aria-live="polite">'+(b.log||'전투 시작 · 적의 다음 행동을 살피세요.')+'</div><div class="advice '+(t.move==='h'||t.move==='f'?'warning':'')+'">'+t.tip+'</div>'+
+ '<div class="acts">'+labels.map((a,i)=>btn(a+'<small>'+hints[i]+'</small>','act:'+i,'act '+((i===2&&t.move==='h'||i===0&&t.move==='f')?'recommended':''),['sword','star','shield','leaf',pathFor(p)?.icon][i],(i===4&&b.mp<4)||(i===1&&b.mp<3)||(i===3&&(!b.pots||b.hp>=maxHP(p))))).join('')+'</div>'
 }
 async function act(a){
  if(lock||mode!=='fight'||battle.finished)return;
@@ -58,8 +58,8 @@ function promptGrow(){popup('남은 성장 기회','<p>추가로 키울 능력�
 function afterFight(){
  let id=battle.id;
  if(!rewards.first){enterArea(id,true);return}
- let tail=()=>id===8?finale():id===14?eastFinal():enterArea(id,true);
- talk(id,aftermath[id],tail,id===8?'선택의 순간':id===14?'새벽의 종 울리기':'탐험 계속하기')
+ let tail=()=>id===8?finale():id===14?eastFinal():id===22?northFinal():enterArea(id,true);
+ talk(id,aftermath[id],tail,id===8?'선택의 순간':id===14?'새벽의 종 울리기':id===22?'승강장으로':'탐험 계속하기')
 }
 function loss(){
  result('잠시 숨을 고르며','<p>강타를 예고하면 방어하세요. 기력을 모으고 반격할 수 있습니다.</p><p class="muted">사용한 약초와 체력이 모두 복구됩니다.</p>'+

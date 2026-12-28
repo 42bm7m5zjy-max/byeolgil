@@ -44,7 +44,9 @@ const Combat=(()=>{
  const monsters=[
   ['가시 덩굴',purple],['번개 이빨',ice],['집게 강타',red],['바위 강타',gold],['불꽃 덩굴',red],
   ['산울림',ice],['그림자 베기',purple],['서리 송곳니',ice],['백호의 포효',ice],['청옥 파동',mint],
-  ['파도 가르기',ice],['요호의 불꽃',purple],['뇌명 격타',red],['설화의 부채',ice],['홍월참',red]
+  ['파도 가르기',ice],['요호의 불꽃',purple],['뇌명 격타',red],['설화의 부채',ice],['홍월참',red],
+  ['용의 물결',ice],['빙침',ice],['등불 쪼개기',red],['닻 내려찍기',gold],
+  ['자정의 톱니',purple],['꽃바람',mint],['유빙 쇄도',ice],['막차의 기적',gold]
  ];
  // Particle geometry is drawn on an integer grid, scaled with nearest-neighbour sampling.
  function painter(canvas,w,h){
@@ -261,7 +263,7 @@ const Combat=(()=>{
   warmSound();
   await Promise.race([Promise.all(list(b.id).map(key=>loadPose(key).loaded)),new Promise(resolve=>setTimeout(resolve,350))]);
   const {w,h,hero:H,foe:F,yun:Y,fox:M,kasumi:K,instant,ink:I,veil,at,cue,sprite,move,title,number,burst,timer,mark,echo,run}=encounter(b);
-  const easternFoe=b.id>=10,kind=easternFoe?[4,1,3,2,4][b.id-10]:places[b.id].sprite-3,d=H.h,x=F.x-F.h*.17,y=F.y-F.h*.49,gap=F.x-H.x;
+  const easternFoe=b.id>=10,kind=easternFoe?[4,1,3,2,4,4,1,4,3,2,4,1,4][b.id-10]:places[b.id].sprite-3,d=H.h,x=F.x-F.h*.17,y=F.y-F.h*.49,gap=F.x-H.x;
   const hX=H.x+d*.14,hY=H.y-d*.53;
   const artMove=action===4,magic=action===1||artMove,counter=ev.critical,heavy=info.move==='h';
   const [foeName,hue]=monsters[b.id],palette=artMove?[red,mint,purple][p.job]:magic&&p.school===1?ice:gold;
@@ -368,6 +370,7 @@ const Combat=(()=>{
      at(hitAt-92,302,q=>{I.ring(x,y,d*(.33+q*.5),ice,q);I.arc(x-d*.12,y,d*.77,q,ice,true,.8)})
     }
    }else{
+    if(action===0&&info.move==='f')title(base,hitAt-base+90,'급습 차단','aqua');
     if(counter)title(base,hitAt-base,'반격','aqua');
     cue(base,()=>sprite(H,'h0',1.06));
     cue(base+87,()=>sprite(H,'h1',.84))
@@ -437,7 +440,7 @@ const Combat=(()=>{
    let guard=ev.guard,wind=heavy?259:187,t=start+wind;
    const dist=gap-Math.min(gap*.65,F.h*[.55,.6,.61,.54,.6,.63][kind]+d*.27);
    const contact=H.x+d*(guard?.34:.12),shade=guard?ice:hue;
-   if(heavy||info.move==='s')title(start,wind+142,info.move==='s'?'별빛 흡수':foeName,'foeTitle');
+   if(heavy||info.move==='s'||info.move==='f')title(start,wind+142,info.move==='f'?'급습':info.move==='s'?'별빛 흡수':foeName,'foeTitle');
    cue(start,()=>{sprite(F,easternFoe?'':'w'+kind,[.91,.97,1.17,1.08,1.04,1][kind]);if(guard)sprite(H,'h6',.95)});
    at(start,wind*.42,q=>move(F,d*.11*Math.sin(q*Math.PI)));
    cue(t-119,()=>{sprite(F,easternFoe?'e'+b.id:'a'+kind,[.97,.89,.94,.9,.87,.9][kind]);play('swish',heavy?.9:1.38,.59)});

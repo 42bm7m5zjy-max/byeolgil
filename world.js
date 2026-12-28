@@ -28,7 +28,7 @@ function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{storage=
 p=load(key);
 if(!p||!Array.isArray(p.cleared)||!Number.isInteger(p.at)||!places[p.at]||typeof p.name!=='string')p=null;
 const playerName=()=>p.name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function save(){if(eastern(p)){expedition=p;write(eastKey,p)}else{original=p;write(key,p)}if(!storage)toast('저장 공간을 사용할 수 없어 이 창에서만 진행됩니다.')}
+function save(){if(p?.northern){northRun=p;write(northKey,p)}else if(eastern(p)){expedition=p;write(eastKey,p)}else{original=p;write(key,p)}if(!storage)toast('저장 공간을 사용할 수 없어 이 창에서만 진행됩니다.')}
 function toast(text){let n=$('#note');n.textContent=text;n.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('on'),2400)}
 let audible=load('bgm')!==false,ctx;
 function effect(type='touch'){
@@ -90,7 +90,7 @@ function showLine(){
  if(lines===stories[0]&&frame===3)Score.sceneChange('story',id);
  const isTrain=image==='train',isLast=frame===lines.length-1;
  const whoId=({'나':0,'연':1,'미르':2,'백호':8,'검객':7,'돌지기':6})[line[0]];
- let face=whoFace(line[0],who),actor=face||whoId==null||isTrain||image==='title'?'':char(whoId,'','speaker');
+ let face=line[3]!=null?portrait(line[3],who,"lineFace"):whoFace(line[0],who),actor=face||whoId==null||isTrain||image==='title'?'':char(whoId,'','speaker');
  let scene=$('.scene');
  if(!$('#storyUI')||!scene||scene.dataset.bg!==image){
  root.innerHTML='<div class="scene '+(isTrain?'train':'')+'" data-bg="'+image+'" style="background-image:url('+art(image)+')"></div><div class="fadeBottom"></div>'+particles(isTrain?17:31)+'<div id="storyUI"></div>'}
@@ -127,6 +127,7 @@ function createAtlas(){
  places.slice(0,9).map((_,i)=>pin(i)).join('')+'<div id="walker" style="top:'+places[p.at].y+'%;left:'+places[p.at].x+'%">'+char(0,'현재 위치')+'</div>'
 }
 function world(id=nextGoal(p)){
+ if(p.northern)return northAtlas();
  if(eastern(p)){eastAtlas(id>=10?id:p.at);return}
  lock=false;change('world');selected=id;
  let light=[2,5,7].filter(i=>done(p,i)).length;

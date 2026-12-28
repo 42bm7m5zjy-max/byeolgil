@@ -14,7 +14,8 @@ const arrivals={
 };
 function enterArea(id,resume=false,from=-1){
  if(!lands[id]||!openTo(p,id))return;
- closePopup();lock=false;change('roam',id);if(id>=10)root.classList.add('isles','land'+id);
+ if(id===18&&!p.passage)return crossStrait();
+ closePopup();lock=false;change('roam',id);if(id>=15)root.classList.add('polar');if(id>=10)root.classList.add('isles','land'+id);
  const t=travel(p),m=lands[id],pos=(resume&&t.area===id&&t.pos)||arrivals[from+'-'+id]||m.start;
  t.area=id;p.at=id===9?1:id;
  if(!t.visited.includes(id))t.visited.push(id);
@@ -36,6 +37,7 @@ function enterArea(id,resume=false,from=-1){
 }
 function objectImage(o){
  let t=travel(p);
+ if(o.kind==='post'||o.kind==='signal')return sprite(o.s);
  return o.kind==='beast'?art('c'+places[roam.id].sprite):o.kind==='npc'?(o.s===15&&roam.id>=10?art('c14'):sprite(o.s)):o.kind==='box'?sprite(t.opened.includes(o.key)?13:12):o.kind==='seal'?sprite(14):null;
 }
 function isQuest(o){

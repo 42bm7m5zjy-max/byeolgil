@@ -47,7 +47,7 @@ const ends=[
 ];
 const schools=[{name:'유성검',desc:'별빛으로 큰 피해를 준다.',ratio:2.35,heal:0},{name:'달빛검',desc:'공격하며 최대 체력의 20%를 회복한다.',ratio:1.7,heal:0.2}];
 function newPlayer(name,school){return {name,school,level:1,xp:0,hp:46,atk:9,gold:0,weapon:0,armor:0,potions:3,points:0,cleared:[],at:0,ending:null,won:0,entries:[]}}
-const done=(p,i)=>p.cleared.includes(i), openTo=(p,i)=>i>=10?eastern(p)&&(i===10||done(p,places[i].prev)):!eastern(p)&&(i===0||done(p,places[i].prev));
+const done=(p,i)=>p.cleared.includes(i), openTo=(p,i)=>p.northern?i>=15&&i<=22&&(i===15||done(p,i-1)):i>=15?false:i>=10?eastern(p)&&(i===10||done(p,places[i].prev)):!eastern(p)&&(i===0||done(p,places[i].prev));
 function nextGoal(p){return [0,1,2,4,5,6,7,8].find(i=>!done(p,i))??(!done(p,3)?3:8)}
 function power(p){return p.atk+p.weapon*3+(pathFor(p)?.atk||0)}
 function maxHP(p){return p.hp+p.armor*12+(pathFor(p)?.hp||0)}
@@ -60,9 +60,9 @@ function technique(p){
 function kunai(p){return Math.round(8+p.level*1.65)}
 function begin(p,id){let e=places[id];return {id,hp:maxHP(p),mp:eastern(p)?4:3,pots:p.potions,foe:e.hp,turn:1,log:'',finished:false}}
 function tell(b){
- const e=places[b.id],move=e.moves[(b.turn-1)%e.moves.length],factor=(b.id===8||b.id===14)&&b.foe<e.hp*.45?1.2:1;
- const d=Math.ceil(e.dmg*factor*({n:1,h:2.1,g:.55,s:.85})[move]);
- return {move,d,text:{n:'일반 공격',h:'강타 예고',g:'철벽 방어',s:'별빛 흡수'}[move],tip:{n:'공격하거나 검술을 사용하세요.',h:'지금 방어하면 크리티컬 반격!',g:'검술은 적의 방어를 무시합니다.',s:'방어하지 않으면 기력을 2 잃습니다.'}[move]}
+ const e=places[b.id],late=b.id===22&&b.foe<e.hp*.45,moves=late?'hhfnsn':e.moves,move=moves[(b.turn-1)%moves.length],factor=(b.id===8||b.id===14||late)&&b.foe<e.hp*.45?1.2:1;
+ const d=Math.ceil(e.dmg*factor*({n:1,f:1.8,h:2.1,g:.55,s:.85})[move]);
+ return {move,d,text:(late?'폭주 · ':'')+{f:'급습 예고',n:'일반 공격',h:'강타 예고',g:'철벽 방어',s:'별빛 흡수'}[move],tip:{f:'베기로 급습을 끊으면 피해 없이 기력 +1!',n:'공격하거나 검술을 사용하세요.',h:'지금 방어하면 크리티컬 반격!',g:'검술은 적의 방어를 무시합니다.',s:'방어하지 않으면 기력을 2 잃습니다.'}[move]}
 }
 // Resolve one exchange first, then play its events. Only a win commits resources.
 const counterDamage=who=>Math.round(power(who)*1.4);
@@ -79,11 +79,12 @@ function exchange(p,b,a){
  const ninja=done(p,10)&&b.turn%2?kunai(p):0;
  b.foe=Math.max(0,b.foe-hit-bow-ninja);
  const dodge=a===4&&p.job===2&&b.foe>0;
- let damage=b.foe>0&&!dodge?(guard?Math.ceil(info.d*.15):info.d):0;
+ const interrupt=m==='f'&&a===0;
+ let damage=b.foe>0&&!dodge&&!interrupt?(guard?Math.ceil(info.d*.15):info.d):0;
  const restore=Math.min(maxHP(p)-b.hp,heal+fox);
  b.hp=Math.max(0,b.hp+restore-damage);
  if(m==='s'&&!guard&&damage)b.mp=Math.max(0,b.mp-2);
- const pieces=[['베기',s.name,critical?'크리티컬 반격':'방어','약초',s.name][a]+(hit?' '+hit:''),ninja?'카스미 '+ninja:'',dodge?'회피':'',bow?'연의 화살 '+bow:'',fox?'미르의 축복':'',restore?'회복 +'+restore:'',damage?'받은 피해 '+damage:''];
+ const pieces=[[interrupt?'급습 차단':'베기',s.name,critical?'크리티컬 반격':'방어','약초',s.name][a]+(hit?' '+hit:''),ninja?'카스미 '+ninja:'',dodge?'회피':'',bow?'연의 화살 '+bow:'',fox?'미르의 축복':'',restore?'회복 +'+restore:'',damage?'받은 피해 '+damage:''];
  b.log=pieces.filter(Boolean).join('  ·  ');
  b.turn++;b.finished=!b.hp||!b.foe;
  return {hit,critical,bow,fox,ninja,dodge,damage,restore,guard}

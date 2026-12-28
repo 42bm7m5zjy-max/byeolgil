@@ -83,11 +83,11 @@ function floorAt(area,x,y){
 }
 function seals(f){return Number(!!f.west)+Number(!!f.east)}
 function visibleObjects(who,a){
- return lands[a].objects.filter(o=>o.kind!=='beast'||(!done(who,a)&&(a!==9||seals(travel(who).flags)===2)))
+ return lands[a].objects.filter(o=>o.kind!=='beast'||(!done(who,a)&&(a<15||signalReady(who,a))&&(a!==9||seals(travel(who).flags)===2)))
 }
 function canStand(a,x,y,items){
  return floorAt(a,x,y)&&!items.some(o=>o.kind!=='gate'&&o.kind!=='final'&&((o.x-x)/20)**2+((o.y-y)/14)**2<1)
 }
 function locked(who,o){
- return (o.kind==='sunrise'&&!done(who,14))||(o.kind==='gate'&&!openTo(who,o.to))||(o.kind==='final'&&!done(who,8))||(o.item==='jade'&&!done(who,9))
+ return (o.kind==='sunrise'&&!done(who,who.northern?22:14))||(o.kind==='gate'&&!openTo(who,o.to))||(o.kind==='final'&&!done(who,8))||(o.item==='jade'&&!done(who,9))
 }

@@ -27,6 +27,9 @@ const Score=(()=>{
   add('f'+i,field,site.name,'탐험',picture);
   add('b'+i,duel,site.name,'전투',picture,i===9?'fight':'music/b'+i)
  });
+ add('n0','소나무 섬의 편지','도호쿠','탐험',fieldArt('n15'));
+ add('n1','얼음 위의 소인','홋카이도','탐험',fieldArt('n21'));
+ add('n2','자정의 차장','북방편','전투',fieldArt('n22'));
  const cache=new Map(),positions=new Map();
  const saved=load('byeolgil-music-volume');
  let volume=Number.isInteger(saved)&&saved>=0&&saved<=100?saved:60;
@@ -84,7 +87,7 @@ const Score=(()=>{
   if(mode!=='roam'||preview||navigator.connection?.saveData)return;
   const field=scene;
   warmTimer=setTimeout(()=>{
-   if(allowed()&&mode==='roam'&&field===scene&&!preview)bufferFor('b'+field.slice(1)).catch(()=>{})
+   if(allowed()&&mode==='roam'&&field===scene&&!preview)bufferFor(field.startsWith('n')?'n2':'b'+field.slice(1)).catch(()=>{})
   },800)
  }
  function sync(){
@@ -116,7 +119,7 @@ const Score=(()=>{
   })
  }
  function sceneChange(next,id){
-  const key=next==='fight'?'b'+id:next==='dawn'?'east':next==='world'?(id>=10?'east':'atlas'):
+  const key=id>=15?(next==='fight'?'n2':id<=17?'n0':'n1'):next==='fight'?'b'+id:next==='dawn'?'east':next==='world'?(id>=10?'east':'atlas'):
    next==='choose'?'f8':['roam','story','won','lost'].includes(next)&&id!=null?'f'+id:'title';
   if(key!==scene){
    if(next==='fight'||next==='roam'&&scene!=='b'+id&&scene!=='atlas'&&scene!=='east')positions.delete(key);
@@ -154,6 +157,7 @@ const Score=(()=>{
    if(id===10)list+='<div class="albumPair regionTitle"><b>제2부 · 붉은 달의 열도</b>'+row('east')+'</div>';
    list+='<div class="albumPair"><b>'+places[id].name+'</b>'+row('f'+id)+row('b'+id)+'</div>'
   }
+  list+='<div class="albumPair regionTitle"><b>북방편 · 일곱 장의 배표</b>'+row('n2')+'</div><div class="albumPair">'+row('n0')+row('n1')+'</div>';
   popup('별길 음악실','<section id="album"><div class="songArt"><div aria-live="polite"><small></small><h3></h3></div>'+
    '<button class="round" data-a="listen"></button></div>'+
    '<label class="songLevel">'+ic('music')+'배경음<input aria-label="배경음 음량" type="range" min="0" max="100" step="1" value="'+volume+'"><output></output></label>'+

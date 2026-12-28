@@ -9,7 +9,7 @@ function goalLine(i){
  return ['북문으로 달솔숲 가기','남쪽 안개포구 · 동쪽 청옥굴','동쪽 노을재 · 남쪽 숨비섬','부두에서 안개포구로','북쪽 바람마루로','북쪽 문으로 저문성 가기','동문으로 서리길 가기','북동쪽 하늘못으로','북쪽 별문에서 결말 선택'][i]
 }
 function fieldMenu(){
- return btn('일행과 장비','party','','bag')+btn('탐험 수첩','quests','','book')+(eastern(p)?btn('전직하기','dojo','','sword'):'')+btn(eastern(p)?'열도 전도':'해온 전도','atlas','','map')+
+ return btn('일행과 장비','party','','bag')+btn('탐험 수첩','quests','','book')+(eastern(p)?btn('전직하기','dojo','','sword'):'')+(p.northern?btn('여행 장터','shop','','gold'):p.sunrise?northButton():'')+btn(p.northern?'북방 노선도':eastern(p)?'열도 전도':'해온 전도','atlas','','map')+
  (done(p,roam.id)?btn('다시 전투 · '+places[roam.id].enemy,'rematch','','cross'):'')+
  (p.points?btn('능력 키우기','levelup','','star'):'')
 }
@@ -88,11 +88,14 @@ function useObject(o){
   case 'seal':awaken(o);break;
   case 'gate':enterArea(o.to,false,roam.id);break;
   case 'final':finale();break;
-  case 'sunrise':eastFinal();break;
+  case 'post':readPost(roam.id);break;
+  case 'signal':signalBoard();break;
+  case 'sunrise':p.northern?northFinal():eastFinal();break;
   case 'beast':if(eastern(p)&&!pathFor(p)){dojo();return}roam.id===0?fight(0):go(roam.id);break
  }
 }
 function fieldCmd(cmd,z){
+ if(northCmd(cmd,z))return true;
  if(cmd==='eastbook'&&eastern(p)){eastBook();return true}
  if(cmd==='backfield'){closePopup();enterArea(travel(p).area,true);return true}
  if(mode!=='roam')return false;
