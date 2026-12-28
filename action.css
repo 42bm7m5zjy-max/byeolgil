@@ -70,7 +70,7 @@ dialog:has(.talkCard){width:min(730px,94vw);max-height:93dvh;background:radial-g
 .arena .veil{opacity:0;z-index:0;background:radial-gradient(ellipse at 48% 70%,#0b1d3920,#020717ec)}
 .arena .readout{z-index:4}
 .field .fightTop,.field .opponent{z-index:4}
-.tally{position:absolute;min-width:1em;white-space:nowrap;display:block;font:900 clamp(26px,3.6vw,60px)/1 system-ui,sans-serif;color:var(--tint);text-shadow:2px 3px #101022,-1px 2px #101022,0 0 8px #060c1c;letter-spacing:-.035em;paint-order:stroke fill;-webkit-text-stroke:3px #11111f;transform:translate(-50%,-100%)}
+.tally{position:absolute;min-width:1em;white-space:nowrap;display:block;font:900 clamp(26px,3.6vw,60px)/1 Arial,'Noto Sans CJK KR',sans-serif;color:var(--tint);text-shadow:2px 3px #101022,-1px 2px #101022,0 0 8px #060c1c;letter-spacing:-.035em;paint-order:stroke fill;-webkit-text-stroke:3px #11111f;transform:translate(-50%,-100%)}
 .tally.minor{font-size:clamp(20px,2.6vw,38px)}
 .moveTitle{position:absolute;top:29%;left:30%;display:flex;align-items:center;gap:.45em;white-space:nowrap;color:#ffe5a0;text-shadow:0 2px 5px #05071e;font:700 clamp(17px,1.95vw,30px)/1.4 var(--display);padding:5px 24px;background:linear-gradient(90deg,transparent,#04192bf5 20%,#04192bf5 80%,transparent);border-image:linear-gradient(90deg,transparent,#f4ce7d,transparent) 1;border-block:1px solid;transform:translate(-50%,-50%)}
 .moveTitle .ic{width:.72em}
@@ -87,3 +87,35 @@ dialog:has(.talkCard){width:min(730px,94vw);max-height:93dvh;background:radial-g
 @media(max-height:740px) and (orientation:portrait){.moveTitle{top:47%}}
 @media(max-height:620px) and (orientation:landscape){.moveTitle{left:26%;top:34%;font-size:15px}.tally{font-size:23px}}
 
+
+/* The fixed command panel and enemy intent never inherit camera shake. */
+.arena .unit{transform-origin:50% 82%}
+.arena .bladeEcho{position:absolute;transform:translate(-50%,-100%);image-rendering:pixelated;filter:sepia(1) saturate(2.7) brightness(1.5)}
+.arena .bladeEcho.shadow{filter:brightness(.56) sepia(1) saturate(7) hue-rotate(225deg)}
+.arena.critical .veil{background:radial-gradient(ellipse at 71% 67%,#55160459 3%,#120b1cdb 53%,#020414)}
+.arena .critMark{position:absolute;left:35%;top:35%;transform:translate(-50%,-50%) rotate(-7deg);text-align:center;white-space:nowrap;filter:drop-shadow(0 3px 0 #3d140d);line-height:1;font-weight:1000;color:#fff6c0}
+.critMark span{display:block;font:bold clamp(20px,min(3.35vw,5vh),64px)/1.36 var(--display);letter-spacing:-.06em;background:linear-gradient(165deg,transparent 3%,#630e17 6%,#bd3518 65%,#761020 91%,transparent 94%);padding:0 .65em;box-shadow:inset 0 2px #ffce67,inset 0 -2px #fc912d;text-shadow:1px 2px #590519}
+.critMark strong{display:block;letter-spacing:-.06em;font:italic 900 clamp(44px,min(7vw,11vh),118px)/1 Arial,'Noto Sans CJK KR',sans-serif;color:#ffdf59;paint-order:stroke fill;-webkit-text-stroke:.105em #3c1012;text-shadow:0 .058em #ea5a1d,0 .1em #320c0a}
+.critMark span:before,.critMark span:after{content:'';position:absolute;width:.62em;height:1.12em;top:.1em;left:-.27em;background:#ffe883;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%)}
+.critMark span:after{left:auto;right:-.27em}
+@media(max-aspect-ratio:1/1){.arena .critMark{top:52%;left:37%}}
+@media(orientation:landscape) and (max-height:520px){.arena .critMark{left:24%;top:39%}.critMark strong{font-size:36px}.critMark span{font-size:18px}}
+@media(max-height:680px) and (orientation:portrait){
+ .arena .critMark{left:29%;top:55%}
+ .critMark span{font-size:16px}.critMark strong{font-size:32px}
+ .fight .opponent{top:calc(var(--safe) + 41px);padding:5px 12px}
+ .fight .opponent .val{margin-bottom:2px;font-size:14px}
+ .fight .opponent .bar{height:5px}
+ .fight .opponent .intent{font-size:12px}
+ .fight .controls{padding:7px 4% max(8px,env(safe-area-inset-bottom))}
+ .fight .controls .mp{margin-top:4px}
+ .fight .controls .log,.fight .controls .advice{font-size:12px}
+ .fight .acts{margin-top:4px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ .arena .critMark{left:26%;top:42%}
+ .fight .controls .act small{font-size:11px;letter-spacing:-.05em}
+ .fight .controls .acts{margin-top:6px}
+}
+.roam .actionTarget{font-family:'Noto Sans CJK KR','Malgun Gothic',sans-serif}
+.field .arena{overflow:visible}.arena .veil{inset:-14px;width:auto;height:auto}

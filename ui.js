@@ -18,7 +18,7 @@ function renderFight(){
  $('#health').innerHTML='<div class="identity"><b>'+playerName()+'</b><span>Lv. '+p.level+'</span></div>'+
  statusBar('체력',b.hp,maxHP(p),'life')+'<div class="mp"><span>기력</span><div>'+[1,2,3,4,5].map(n=>'<i class="'+(n<=b.mp?'filled':'')+'"></i>').join('')+'</div><small>'+b.mp+' / 5</small></div>';
  const extra=technique(p);
- let hints=['피해 '+power(p)+' · 기력 +1','피해 '+skill.damage+' · 기력 −3','피해 감소 · 기력 +2','회복 '+Math.ceil(maxHP(p)*.55)+' · '+b.pots+'개'];
+ let hints=['피해 '+power(p)+' · 기력 +1','피해 '+skill.damage+' · 기력 −3',t.move==='h'?'반격 '+counterDamage(p)+' · 기력 +2':'피해 감소 · 기력 +2','회복 '+Math.ceil(maxHP(p)*.55)+' · '+b.pots+'개'];
  const labels=['베기',skill.name,'방어','약초'];
  if(extra){
   labels.push(extra.name);hints.push('피해 '+extra.damage+' · 기력 −4')
@@ -100,8 +100,8 @@ function perform(action){
  case 'close':closePopup();break;
  case 'guide':guide();break;
  case 'menu':menu();break;
- case 'display':popup('화면 설정',btn('움직임 줄이기 전환','motion','wide','star')+btn('닫기','close','wide primary'));break;
- case 'motion':document.body.classList.toggle('reduce');closePopup();break;
+ case 'display':popup('화면 설정',btn('움직임 줄이기 '+(document.body.classList.contains('reduce')?'끄기':'켜기'),'motion','wide','star')+btn('닫기','close','wide primary'));break;
+ case 'motion':write('byeolgil-reduce',document.body.classList.toggle('reduce'));closePopup();break;
  case 'east':eastStart();break;
  case 'sail':sail(z);break;
  case 'new':setup();break;
@@ -153,4 +153,5 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();(what.querySelector('.message, .primary:not(:disabled)')||options[0]).click()
  }
 });
+document.body.classList.toggle('reduce',load('byeolgil-reduce')===true);
 home();

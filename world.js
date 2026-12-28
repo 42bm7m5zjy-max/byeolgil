@@ -66,9 +66,9 @@ function popup(title,content){
 function closePopup(){if(modal.open)modal.close()}
 function guide(){
  popup('모험 안내','<div class="help"><h3>'+ic('map')+'마을과 던전 탐험</h3><p>방향키·WASD 또는 화면 왼쪽 방향판으로 걸으세요. 인물을 직접 누르거나 가까이 가서 스페이스·Enter 또는 오른쪽 금빛 버튼을 누르면 대화하거나 상자를 엽니다. 출구에서도 같은 버튼으로 이동합니다.</p><h3>2부 · 붉은 달의 열도</h3><p>제목 화면에서 2부를 고르세요. 사쿠라항의 다이고에게 전직하고, 전투 중 기력 4를 모아 5번으로 직업 기술을 씁니다. 기록은 1부와 별도로 저장됩니다.</p><h3>길 찾기</h3><p>나침반(I)으로 이곳의 지형과 목표를 확인하세요. 책(Q)은 의뢰와 보물을 기록합니다. 전도(M)에서 열린 지역으로 빠르게 이동할 수 있어요. 달솔숲 동쪽 청옥굴과 남쪽 숨비섬에는 특별한 보상이 있습니다.</p>'+
- '<h3>'+ic('cross')+'턴제 전투</h3><p>베기는 기력 1을 채우고, 검술은 기력 3을 씁니다. 적의 강타를 방어하면 피해가 줄고 반격할 수 있습니다. 약초는 체력의 55%를 회복합니다.</p>'+
+ '<h3>'+ic('cross')+'턴제 전투</h3><p>베기는 기력 1을 채우고, 검술은 기력 3을 씁니다. 강타 예고에 맞춰 방어하면 피해를 줄이고 공격력의 1.4배로 크리티컬 반격을 합니다. 약초는 체력의 55%를 회복합니다.</p>'+
  '<h3>'+ic('star')+'성장과 저장</h3><p>전투를 마치면 체력이 가득 찹니다. 경험치 100마다 능력을 키우고, 장터에서 장비를 강화하세요. 진행 상황은 이 브라우저에 자동 저장됩니다.</p>'+
- '<p class="muted">선택은 방향키와 Enter, 전투는 숫자 1~4, 메뉴는 Esc로 조작할 수 있습니다.</p></div>'+btn('확인','close','primary wide'))
+ '<p class="muted">선택은 방향키와 Enter, 전투는 숫자 1~4와 전직 후 5, 메뉴는 Esc로 조작할 수 있습니다.</p></div>'+btn('확인','close','primary wide'))
 }
 function setup(reset=false){
  if(p&&!reset){popup('새로운 여정','<p>시작하면 '+playerName()+'의 1부 기록이 새 여정으로 교체됩니다.</p><div class="choices">'+btn('기존 여정 유지','close')+btn('새로 시작','reset','primary')+'</div>');return}
@@ -78,7 +78,7 @@ function setup(reset=false){
 }
 function menu(){
  popup('여정 메뉴','<div class="vstack">'+btn('게임으로 돌아가기','close','primary','compass')+ (mode==='roam'?fieldMenu():'')+(mode==='fight'?btn('전투에서 물러나기','flee','','map'):'')+
- (!eastern(p)&&p?.entries?.length&&mode==='roam'?btn('2부로 출항','east','','anchor'):'')+btn('음악실','album','','music')+btn('모험 안내','guide','','book')+(document.fullscreenEnabled?btn(document.fullscreenElement?'전체 화면 종료':'전체 화면','full','','full'):'')+
+ (!eastern(p)&&p?.entries?.length&&mode==='roam'?btn('2부로 출항','east','','anchor'):'')+btn('음악실','album','','music')+btn('모험 안내','guide','','book')+btn('화면 설정','display','','star')+(document.fullscreenEnabled?btn(document.fullscreenElement?'전체 화면 종료':'전체 화면','full','','full'):'')+
  btn('제목 화면으로','leave','','house')+'</div><p class="muted small">'+(storage?'이 브라우저에 자동 저장됩니다. 전투 중 나가면 해당 전투를 처음부터 진행합니다.':'현재 브라우저에 저장할 수 없습니다.')+'</p>')
 }
 function talk(id,lines,then,last='전투 시작',bg='',allowSkip=true){

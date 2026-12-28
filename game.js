@@ -62,13 +62,15 @@ function begin(p,id){let e=places[id];return {id,hp:maxHP(p),mp:eastern(p)?4:3,p
 function tell(b){
  const e=places[b.id],move=e.moves[(b.turn-1)%e.moves.length],factor=(b.id===8||b.id===14)&&b.foe<e.hp*.45?1.2:1;
  const d=Math.ceil(e.dmg*factor*({n:1,h:2.1,g:.55,s:.85})[move]);
- return {move,d,text:{n:'일반 공격',h:'강타 예고',g:'철벽 방어',s:'별빛 흡수'}[move],tip:{n:'공격하거나 검술을 사용하세요.',h:'방어하면 피해를 줄이고 반격합니다.',g:'검술은 적의 방어를 무시합니다.',s:'방어하지 않으면 기력을 2 잃습니다.'}[move]}
+ return {move,d,text:{n:'일반 공격',h:'강타 예고',g:'철벽 방어',s:'별빛 흡수'}[move],tip:{n:'공격하거나 검술을 사용하세요.',h:'지금 방어하면 크리티컬 반격!',g:'검술은 적의 방어를 무시합니다.',s:'방어하지 않으면 기력을 2 잃습니다.'}[move]}
 }
 // Resolve one exchange first, then play its events. Only a win commits resources.
+const counterDamage=who=>Math.round(power(who)*1.4);
 function exchange(p,b,a){
  if(b.finished||a<0||a>4||a===4&&(!pathFor(p)||b.mp<4)||a===1&&b.mp<3||a===3&&(!b.pots||b.hp>=maxHP(p)))return null;
  const info=tell(b),m=info.move,s=a===4?technique(p):skillInfo(p),atk=power(p),guard=a===2;
- let hit=[atk,s.damage,m==='h'?Math.round(atk*1.4):0,0,s.damage][a],heal=[0,s.heal,0,Math.ceil(maxHP(p)*.55),s.heal][a];
+ const critical=guard&&m==='h';
+ let hit=[atk,s.damage,critical?counterDamage(p):0,0,s.damage][a],heal=[0,s.heal,0,Math.ceil(maxHP(p)*.55),s.heal][a];
  if(a===0&&m==='g')hit=Math.ceil(hit*.25);
  if(a===3)b.pots--;
  b.mp=Math.min(5,b.mp+[1,-3,2,0,-4][a]);
@@ -81,10 +83,10 @@ function exchange(p,b,a){
  const restore=Math.min(maxHP(p)-b.hp,heal+fox);
  b.hp=Math.max(0,b.hp+restore-damage);
  if(m==='s'&&!guard&&damage)b.mp=Math.max(0,b.mp-2);
- const pieces=[['베기',s.name,m==='h'?'반격':'방어','약초',s.name][a]+(hit?' '+hit:''),ninja?'카스미 '+ninja:'',dodge?'회피':'',bow?'연의 화살 '+bow:'',fox?'미르의 축복':'',restore?'회복 +'+restore:'',damage?'받은 피해 '+damage:''];
+ const pieces=[['베기',s.name,critical?'크리티컬 반격':'방어','약초',s.name][a]+(hit?' '+hit:''),ninja?'카스미 '+ninja:'',dodge?'회피':'',bow?'연의 화살 '+bow:'',fox?'미르의 축복':'',restore?'회복 +'+restore:'',damage?'받은 피해 '+damage:''];
  b.log=pieces.filter(Boolean).join('  ·  ');
  b.turn++;b.finished=!b.hp||!b.foe;
- return {hit,bow,fox,ninja,dodge,damage,restore,guard}
+ return {hit,critical,bow,fox,ninja,dodge,damage,restore,guard}
 }
 function reward(p,b){
  let i=b.id,first=!done(p,i),xp=first?100:25,gold=first?20+10*places[i].level:12+places[i].level;
