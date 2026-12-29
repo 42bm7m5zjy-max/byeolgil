@@ -101,14 +101,14 @@
 .land13 .motes i{background:white;box-shadow:0 0 4px #dff8ff;border-radius:50%;width:4px;height:4px}
 @keyframes petalFall{0%{opacity:0;translate:65px -160px}25%,62%{opacity:.74}100%{opacity:0;translate:-55px 235px;rotate:310deg}}
 .isles .placeObj.npc img{height:60px}
-.isles #player img{height:63px}
+.isles #player .walker{height:63px}
 .isles .placeObj.npc{width:56px}
 .isles .under{filter:blur(21px) brightness(.36)}
 .isles #pad,.isles #task,.isles .actions,.isles .fieldTools{z-index:3}
 @media(max-aspect-ratio: 94/100){
  .isles .placeObj>span{font-size:16px;background:#07192df5}
  .isles .placeObj.npc img{height:66px}
- .isles #player img{height:71px}
+ .isles #player .walker{height:71px}
  .isles .placeObj.box img{height:39px}
  .isles .placeObj.beast img{height:77px}
  .isles .placeObj .portal{width:42px;height:42px}

@@ -4,8 +4,14 @@ const fieldArt=n=>art('field/'+n),sprite=n=>fieldArt('s'+n),dir={
  u:[0,-1],ur:[1,-1],r:[1,0],dr:[1,1],d:[0,1],dl:[-1,1],l:[-1,0],ul:[-1,-1]
 };
 const compass=Object.keys(dir),directionNames=['위','오른쪽 위','오른쪽','오른쪽 아래','아래','왼쪽 아래','왼쪽','왼쪽 위'];
-const diagonalFrames=[0,1,2,3].map(i=>fieldArt('step'+i));
-let stepsLoaded=false;
+// Rows face south through north. Column 0 doubles as the planted idle pose.
+// Keep position and input at display cadence, only quantize the artwork.
+const strideRows={d:0,dr:1,r:2,ur:3,u:4,ul:3,l:2,dl:1};
+const strideLoop=[1,0,3,2],walkSpeed=185,walkFPS=6;
+function strideColumn(distance,moving,reduced){
+ if(!moving||reduced)return 0;
+ return strideLoop[Math.floor(distance*walkFPS/walkSpeed)%strideLoop.length]
+}
 let roam=null,animID,flushTimer,touchDir='',held=new Set(),padPointer=null;
 const newIcons={npc:'chat',box:'box',gate:'go',beast:'cross',seal:'gem',final:'star'};
 const verbs={npc:'대화',box:'열기',gate:'이동',beast:'전투',seal:'깨우기',final:'선택'};
@@ -48,15 +54,14 @@ function enterArea(id,resume=false,from=-1){
  roam={id,x,y,face:compass.includes(pos[2])?pos[2]:'d',heading:'',pending:'',walk:0,near:null,items,last:0,dirty:false};
  root.innerHTML=`<div class="under" style="background-image:url(${fieldArt(m.bg)})"></div>
   <div id="terrain" style="background-image:url(${fieldArt(m.bg)})">
-  <div id="scenery"></div><button id="player" data-a="self" aria-label="${playerName()} · 내 이야기"><b></b><img draggable="false" alt="${playerName()}"></button></div>
+  <div id="scenery"></div><button id="player" data-a="self" aria-label="${playerName()} · 내 이야기"><b></b><span class="walker" aria-hidden="true" style="background-image:url(${fieldArt('walk')})"></span></button></div>
   ${id>=10?particles(24):''}<div class="corners"></div><section id="task"></section>
   <aside class="fieldTools">${round('주변 지도 · I','local','compass')}${round('탐험 수첩 · Q','quests','book')}</aside>
   <div id="pad" role="group" aria-label="8방향 이동">${compass.map((d,i)=>'<button tabindex="-1" style="--angle:'+i*45+'deg" data-dir="'+d+'" aria-label="'+directionNames[i]+'">'+ic('arrow')+'</button>').join('')}<i></i></div>
   <div class="keyHelp">방향키·WASD 8방향 이동　·　Space로 행동　·　M 전도</div>
   <div class="actions"><button data-a="atlas" class="atlasBtn">${ic('map')}<span>전도</span></button><button id="doIt" data-a="interact"></button></div>`;
- Object.assign(roam,{plane:$('#terrain'),body:$('#player'),img:$('#player img'),action:$('#doIt'),pad:$('#pad')});
+ Object.assign(roam,{plane:$('#terrain'),body:$('#player'),actor:$('#player .walker'),still:matchMedia('(prefers-reduced-motion: reduce)'),action:$('#doIt'),pad:$('#pad')});
  root.scrollTop=root.scrollLeft=0;
- if(!stepsLoaded){diagonalFrames.forEach(src=>{const img=new Image();img.src=src});stepsLoaded=true}
  hookPad();repaint();preloadFaces(id);recordPosition();save();
  animID=requestAnimationFrame(walkFrame);
  if(p.points>0)promptGrow();
@@ -105,11 +110,12 @@ function aim(){
 }
 function renderPlayer(moving){
  let r=roam;
- let step=moving&&(Math.floor(r.walk/15)%2===1),face=r.face;
- const diagonal=face.length===2;
- const pic=diagonal?(face[0]==='u'?4:6)+Number(step):face==='d'?(step?1:0):face==='u'?2:3;
- if(r.pic!==pic){r.img.src=diagonal?diagonalFrames[pic-4]:sprite(pic);r.pic=pic}
- r.img.style.transform='scaleX('+(face.endsWith('l')?-1:1)+') translateY('+(step?-2:0)+'px) rotate('+(moving&&face!=='d'?(step?3:-3):0)+'deg)';
+ const column=strideColumn(r.walk,moving,r.still.matches||document.body.classList.contains('reduce'));
+ if(r.drawnFace!==r.face||r.drawnColumn!==column){
+  r.actor.style.backgroundPosition=(column*100/3)+'% '+(strideRows[r.face]*25)+'%';
+  r.actor.style.transform=r.face.endsWith('l')?'scaleX(-1)':'none';
+  r.drawnFace=r.face;r.drawnColumn=column
+ }
  r.body.style.left=r.x+'px';r.body.style.top=r.y+'px';r.body.style.zIndex=700;
  const w=root.clientWidth,h=root.clientHeight;
  const portrait=w/h<.94;
@@ -137,7 +143,7 @@ function moveBy(dx,dy,distance){
  const r=roam,len=Math.hypot(dx,dy);if(!len||distance<=0)return;
  r.face=(dy?(dy>0?'d':'u'):'')+(dx?(dx>0?'r':'l'):'');
  const n=Math.ceil(distance/2),vx=distance*dx/len/n,vy=distance*dy/len/n;
- let moved=false;
+ const startX=r.x,startY=r.y;
  // Follow sloping shores on a single axis, keeping the same stride length.
  function slide(){
   if(vx&&vy)return false;
@@ -151,12 +157,14 @@ function moveBy(dx,dy,distance){
   return false
  }
  for(let k=0;k<n;k++){
-  if(vx&&canStand(r.id,r.x+vx,r.y,r.items)){r.x+=vx;moved=true}
-  else if(vx&&!floorAt(r.id,r.x+vx,r.y)&&slide())moved=true;
-  if(vy&&canStand(r.id,r.x,r.y+vy,r.items)){r.y+=vy;moved=true}
-  else if(vy&&!floorAt(r.id,r.x,r.y+vy)&&slide())moved=true;
+  if(vx&&canStand(r.id,r.x+vx,r.y,r.items))r.x+=vx;
+  else if(vx&&!floorAt(r.id,r.x+vx,r.y))slide();
+  if(vy&&canStand(r.id,r.x,r.y+vy,r.items))r.y+=vy;
+  else if(vy&&!floorAt(r.id,r.x,r.y+vy))slide();
  }
- if(moved)r.walk+=distance;
+ // Strides follow actual travel, including sliding along obstacles.
+ const travelled=Math.hypot(r.x-startX,r.y-startY),moved=travelled>0;
+ r.walk=moved?r.walk+travelled:0;
  renderPlayer(moved);aim();
  const saved=travel(p).pos;
  if(!moved&&saved?.[2]===r.face)return;
@@ -175,12 +183,12 @@ function setHeading(d){
  if(r.heading)r.pad.querySelector('[data-dir="'+r.heading+'"]').classList.remove('pressed');
  r.heading=d;
  if(d)r.pad.querySelector('[data-dir="'+d+'"]').classList.add('pressed');
- else renderPlayer(false)
+ else{r.walk=0;renderPlayer(false)}
 }
 function brake(){
  held.clear();touchDir='';padPointer=null;
  if(!roam)return;
- roam.heading='';roam.pending='';
+ roam.heading='';roam.pending='';roam.walk=0;
  roam.pad?.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));
  if(mode==='roam'){renderPlayer(false);commitPosition();flushTimer=null}
 }
@@ -190,7 +198,7 @@ function walkFrame(now){
  let dt=roam.last?Math.min(40,now-roam.last):0;roam.last=now;
  if(dt&&roam.heading&&!modal.open&&!document.hidden){
   roam.pending='';
-  moveBy(...dir[roam.heading],dt*.185)
+  moveBy(...dir[roam.heading],dt*walkSpeed/1000)
  }
  animID=requestAnimationFrame(walkFrame);
 }

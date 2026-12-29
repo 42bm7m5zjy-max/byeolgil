@@ -8,7 +8,7 @@ main.roam{overflow:clip;overflow-anchor:none;touch-action:none;--edge:max(20px,e
 #player{pointer-events:none}
 #player:after,.placeObj:after{content:"";position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:34px;height:12px;border-radius:100%;background:#160f21a3;z-index:-1;box-shadow:0 0 4px #27192655}
 #player:after{background:#402a1e7d;border:2px solid #ffe391;box-shadow:0 0 7px #ffda4899}
-#player img{display:block;height:56px;filter:drop-shadow(0 1px 1px #142035)}
+#player .walker{display:block;flex:none;height:56px;aspect-ratio:1;background-size:400% 500%;background-repeat:no-repeat;filter:drop-shadow(0 1px 1px #142035)}
 #player b{display:block;width:12px;height:12px;margin-bottom:5px;transform:rotate(45deg);background:linear-gradient(135deg,#fffee1,#ffb516);border:1px solid #442b05;box-shadow:0 0 0 1px #fff8b9,0 0 10px #ffdf67;animation:markerBob 1.5s infinite ease-in-out}
 @keyframes markerBob{50%{transform:translateY(-4px) rotate(45deg)}}
 .placeObj{cursor:pointer;transition:filter .16s}
