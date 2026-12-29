@@ -1,10 +1,35 @@
 'use strict';
-Object.assign(paths,{arrow:'M4 15l8-8 8 8',box:'M3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v11H3V10h7m4 0h7M10 8h4v5h-4Z',chat:'M3 4h18v13H10l-5 4v-4H3zM7 9h10M7 12h6',go:'M3 12h17m-6-6 6 6-6 6',gem:'M12 2l7 10-7 10-7-10zM5 12h14'});
-const fieldArt=n=>art('field/'+n),sprite=n=>fieldArt('s'+n),dir={u:[0,-1],l:[-1,0],r:[1,0],d:[0,1]};
+Object.assign(paths,{arrow:'M5 12l7-7 7 7M12 5v15',box:'M3 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v11H3V10h7m4 0h7M10 8h4v5h-4Z',chat:'M3 4h18v13H10l-5 4v-4H3zM7 9h10M7 12h6',go:'M3 12h17m-6-6 6 6-6 6',gem:'M12 2l7 10-7 10-7-10zM5 12h14'});
+const fieldArt=n=>art('field/'+n),sprite=n=>fieldArt('s'+n),dir={
+ u:[0,-1],ur:[1,-1],r:[1,0],dr:[1,1],d:[0,1],dl:[-1,1],l:[-1,0],ul:[-1,-1]
+};
+const compass=Object.keys(dir),directionNames=['위','오른쪽 위','오른쪽','오른쪽 아래','아래','왼쪽 아래','왼쪽','왼쪽 위'];
+const diagonalFrames=[0,1,2,3].map(i=>fieldArt('step'+i));
+let stepsLoaded=false;
 let roam=null,animID,flushTimer,touchDir='',held=new Set(),padPointer=null;
 const newIcons={npc:'chat',box:'box',gate:'go',beast:'cross',seal:'gem',final:'star'};
 const verbs={npc:'대화',box:'열기',gate:'이동',beast:'전투',seal:'깨우기',final:'선택'};
-const axisKeys={ArrowUp:'u',ArrowLeft:'l',ArrowDown:'d',ArrowRight:'r',KeyW:'u',KeyA:'l',KeyS:'d',KeyD:'r'};
+const axisKeys={ArrowUp:'u',ArrowLeft:'l',ArrowDown:'d',ArrowRight:'r',KeyW:'u',KeyA:'l',KeyS:'d',KeyD:'r',
+ Numpad8:'u',Numpad9:'ur',Numpad6:'r',Numpad3:'dr',Numpad2:'d',Numpad1:'dl',Numpad4:'l',Numpad7:'ul'};
+function keyDirection(keys){
+ let left=false,right=false,up=false,down=false;
+ for(const code of keys){
+  const [x,y]=dir[axisKeys[code]];
+  if(x<0)left=true;if(x>0)right=true;
+  if(y<0)up=true;if(y>0)down=true
+ }
+ return (up===down?'':up?'u':'d')+(left===right?'':left?'l':'r')
+}
+// 45° sectors. Slightly widen the active sector to suppress finger jitter.
+function padDirection(x,y,radius,previous){
+ if(Math.hypot(x,y)<radius*(previous ? .16 : .22))return '';
+ const sector=Math.atan2(x,-y)*4/Math.PI;
+ if(previous){
+  const diff=Math.abs(sector-compass.indexOf(previous));
+  if(Math.min(diff,8-diff)<.59)return previous
+ }
+ return compass[(Math.round(sector)+8)%8]
+}
 const clamp=(val,min,max)=>Math.min(max,Math.max(min,val));
 // An exit leads to the matching end of the new path.
 const arrivals={
@@ -20,17 +45,18 @@ function enterArea(id,resume=false,from=-1){
  t.area=id;p.at=id===9?1:id;
  if(!t.visited.includes(id))t.visited.push(id);
  const items=visibleObjects(p,id),[x,y]=canStand(id,pos[0],pos[1],items)?pos:m.start;
- roam={id,x,y,face:pos[2]||'d',walk:0,near:null,items,last:0,dirty:false};
+ roam={id,x,y,face:compass.includes(pos[2])?pos[2]:'d',heading:'',pending:'',walk:0,near:null,items,last:0,dirty:false};
  root.innerHTML=`<div class="under" style="background-image:url(${fieldArt(m.bg)})"></div>
   <div id="terrain" style="background-image:url(${fieldArt(m.bg)})">
   <div id="scenery"></div><button id="player" data-a="self" aria-label="${playerName()} · 내 이야기"><b></b><img draggable="false" alt="${playerName()}"></button></div>
   ${id>=10?particles(24):''}<div class="corners"></div><section id="task"></section>
   <aside class="fieldTools">${round('주변 지도 · I','local','compass')}${round('탐험 수첩 · Q','quests','book')}</aside>
-  <div id="pad" aria-label="방향판">${Object.keys(dir).map((d,i)=>'<button tabindex="-1" data-dir="'+d+'" aria-label="'+['위','왼쪽','오른쪽','아래'][i]+'">'+ic('arrow')+'</button>').join('')}<i></i></div>
-  <div class="keyHelp">방향키로 이동　·　Space로 행동　·　M 전도</div>
+  <div id="pad" role="group" aria-label="8방향 이동">${compass.map((d,i)=>'<button tabindex="-1" style="--angle:'+i*45+'deg" data-dir="'+d+'" aria-label="'+directionNames[i]+'">'+ic('arrow')+'</button>').join('')}<i></i></div>
+  <div class="keyHelp">방향키·WASD 8방향 이동　·　Space로 행동　·　M 전도</div>
   <div class="actions"><button data-a="atlas" class="atlasBtn">${ic('map')}<span>전도</span></button><button id="doIt" data-a="interact"></button></div>`;
  Object.assign(roam,{plane:$('#terrain'),body:$('#player'),img:$('#player img'),action:$('#doIt'),pad:$('#pad')});
  root.scrollTop=root.scrollLeft=0;
+ if(!stepsLoaded){diagonalFrames.forEach(src=>{const img=new Image();img.src=src});stepsLoaded=true}
  hookPad();repaint();preloadFaces(id);recordPosition();save();
  animID=requestAnimationFrame(walkFrame);
  if(p.points>0)promptGrow();
@@ -80,9 +106,10 @@ function aim(){
 function renderPlayer(moving){
  let r=roam;
  let step=moving&&(Math.floor(r.walk/15)%2===1),face=r.face;
- let pic=face==='d'?(step?1:0):face==='u'?2:3;
- if(r.pic!==pic){r.img.src=sprite(pic);r.pic=pic}
- r.img.style.transform='scaleX('+(face==='l'?-1:1)+') translateY('+(step?-2:0)+'px) rotate('+(moving&&face!=='d'?(step?3:-3):0)+'deg)';
+ const diagonal=face.length===2;
+ const pic=diagonal?(face[0]==='u'?4:6)+Number(step):face==='d'?(step?1:0):face==='u'?2:3;
+ if(r.pic!==pic){r.img.src=diagonal?diagonalFrames[pic-4]:sprite(pic);r.pic=pic}
+ r.img.style.transform='scaleX('+(face.endsWith('l')?-1:1)+') translateY('+(step?-2:0)+'px) rotate('+(moving&&face!=='d'?(step?3:-3):0)+'deg)';
  r.body.style.left=r.x+'px';r.body.style.top=r.y+'px';r.body.style.zIndex=700;
  const w=root.clientWidth,h=root.clientHeight;
  const portrait=w/h<.94;
@@ -107,15 +134,15 @@ function commitPosition(){
  if(roam?.dirty){roam.dirty=false;save()}
 }
 function moveBy(dx,dy,distance){
- const r=roam,len=Math.hypot(dx,dy);if(!len)return;
- r.face=dx?(dx>0?'r':'l'):(dy>0?'d':'u');
+ const r=roam,len=Math.hypot(dx,dy);if(!len||distance<=0)return;
+ r.face=(dy?(dy>0?'d':'u'):'')+(dx?(dx>0?'r':'l'):'');
  const n=Math.ceil(distance/2),vx=distance*dx/len/n,vy=distance*dy/len/n;
  let moved=false;
- // Follow sloping shores with the four-way controls. Stay on connected ground.
+ // Follow sloping shores on a single axis, keeping the same stride length.
  function slide(){
   if(vx&&vy)return false;
   for(const sign of [-1,1]){
-   const sx=vx?0:Math.abs(vy)*sign,sy=vy?0:Math.abs(vx)*sign;
+   const sx=vx?0:Math.abs(vy)*.8*sign,sy=vy?0:Math.abs(vx)*.8*sign;
    const ok=(x,y)=>canStand(r.id,x,y,r.items);
    if(ok(r.x+sx,r.y+sy)&&ok(r.x+sx+vx*.6,r.y+sy+vy*.6)){
     r.x+=sx+vx*.6;r.y+=sy+vy*.6;return true
@@ -130,12 +157,30 @@ function moveBy(dx,dy,distance){
   else if(vy&&!floorAt(r.id,r.x,r.y+vy)&&slide())moved=true;
  }
  if(moved)r.walk+=distance;
- renderPlayer(moved);aim();recordPosition();
+ renderPlayer(moved);aim();
+ const saved=travel(p).pos;
+ if(!moved&&saved?.[2]===r.face)return;
+ recordPosition();
  if(!flushTimer)flushTimer=setTimeout(()=>{commitPosition();flushTimer=null},500)
+}
+// A short tap between two frames still takes one small step. Changing
+// direction mid-stride never adds distance to the frame budget.
+function setHeading(d){
+ const r=roam;
+ if(!r||r.heading===d)return;
+ if(!d){
+  if(r.pending&&!modal.open&&!document.hidden)moveBy(...dir[r.pending],6);
+  r.pending=''
+ }else if(!r.heading||r.pending&&d.length>=r.pending.length)r.pending=d;
+ if(r.heading)r.pad.querySelector('[data-dir="'+r.heading+'"]').classList.remove('pressed');
+ r.heading=d;
+ if(d)r.pad.querySelector('[data-dir="'+d+'"]').classList.add('pressed');
+ else renderPlayer(false)
 }
 function brake(){
  held.clear();touchDir='';padPointer=null;
  if(!roam)return;
+ roam.heading='';roam.pending='';
  roam.pad?.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));
  if(mode==='roam'){renderPlayer(false);commitPosition();flushTimer=null}
 }
@@ -143,10 +188,9 @@ function stopWalking(){brake();cancelAnimationFrame(animID);roam=null}
 function walkFrame(now){
  if(!roam||mode!=='roam')return;
  let dt=roam.last?Math.min(40,now-roam.last):0;roam.last=now;
- if(!modal.open&&!document.hidden&&(held.size||touchDir)){
-  let directions=touchDir?[touchDir]:[...held].map(code=>axisKeys[code]);
-  let dx=0,dy=0;for(let d of directions){dx+=dir[d][0];dy+=dir[d][1]}
-  if(dt)moveBy(dx,dy,dt*.185)
+ if(dt&&roam.heading&&!modal.open&&!document.hidden){
+  roam.pending='';
+  moveBy(...dir[roam.heading],dt*.185)
  }
  animID=requestAnimationFrame(walkFrame);
 }
@@ -155,15 +199,21 @@ function hookPad(){
  function steer(e){
   if(e.pointerId!==padPointer)return;
   const rect=pad.getBoundingClientRect(),x=e.clientX-rect.x-rect.width/2,y=e.clientY-rect.y-rect.height/2;
-  const d=Math.hypot(x,y)<10?'':Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):(y>0?'d':'u');
+  const d=padDirection(x,y,rect.width/2,touchDir);
   if(d===touchDir)return;
-  touchDir=d;
-  pad.querySelectorAll('button').forEach(b=>b.classList.toggle('pressed',b.dataset.dir===d));
-  if(d)moveBy(...dir[d],9);
+  touchDir=d;setHeading(d)
  }
- pad.onpointerdown=e=>{if(padPointer!=null||modal.open)return;e.preventDefault();padPointer=e.pointerId;pad.setPointerCapture(padPointer);steer(e)};
+ pad.onpointerdown=e=>{
+  if(padPointer!=null||modal.open||e.button!==0)return;
+  e.preventDefault();padPointer=e.pointerId;pad.setPointerCapture(padPointer);steer(e)
+ };
  pad.onpointermove=steer;
- pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>{if(e.pointerId===padPointer)brake()};
+ pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>{
+  if(e.pointerId!==padPointer)return;
+  if(e.type!=='pointerup'){brake();return}
+  padPointer=null;touchDir='';setHeading(keyDirection(held));
+  if(!held.size)brake()
+ };
  pad.oncontextmenu=e=>e.preventDefault();
 }
 window.addEventListener('resize',()=>{if(roam)renderPlayer(false)});
@@ -186,9 +236,11 @@ document.addEventListener('keydown',e=>{
  if(!d&&!cmd)return;
  e.preventDefault();e.stopImmediatePropagation();
  if(e.repeat)return;
- if(d){held.add(key);moveBy(...dir[d],9)}
+ if(d){held.add(key);setHeading(touchDir||keyDirection(held))}
  else perform(cmd)
 },true);
 document.addEventListener('keyup',e=>{
- if(held.delete(e.code)&&!held.size&&!touchDir)brake()
+ if(!held.delete(e.code)||!roam||touchDir)return;
+ setHeading(keyDirection(held));
+ if(!held.size)brake()
 },true);

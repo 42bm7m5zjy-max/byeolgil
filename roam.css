@@ -44,13 +44,12 @@ main.roam{overflow:clip;overflow-anchor:none;touch-action:none;--edge:max(20px,e
 .objectiveLine .ic:first-child{width:13px}
 .fieldTools{display:flex;position:absolute;top:var(--safe);right:calc(max(22px,env(safe-area-inset-right)) + 110px);gap:11px}
 #pad{width:var(--pad);height:var(--pad);position:absolute;bottom:var(--bottom);left:calc(var(--edge) + 10px);background:radial-gradient(circle,#0e263ed9 18%,#142942a8 20%,#041428a1 68%,#142435a6);border:1px solid #ffdc9494;box-shadow:0 3px 14px #0004,inset 0 0 0 4px #06142861;border-radius:50%;touch-action:none;-webkit-touch-callout:none;user-select:none}
-#pad button{position:absolute;width:35%;height:35%;display:grid;place-items:center;touch-action:none;border-radius:45%;color:#fff5d6}
-#pad button.pressed{color:#fff;background:#ebbd5866;box-shadow:0 0 15px #fff3ba70}
-#pad .ic{width:55%;height:55%;stroke-width:3;filter:drop-shadow(0 1px 2px #000)}
-#pad button:nth-child(1){top:0;left:32.5%}
-#pad button:nth-child(2){left:0;top:32.5%;transform:rotate(-90deg)}
-#pad button:nth-child(3){right:0;top:32.5%;transform:rotate(90deg)}
-#pad button:nth-child(4){bottom:0;left:32.5%;transform:rotate(180deg)}
+#pad button{position:absolute;left:37%;top:37%;width:26%;height:26%;transform:rotate(var(--angle)) translateY(-134%);display:grid;place-items:center;touch-action:none;border-radius:50%;color:#fff2ce;transition:background-color .06s,color .06s}
+#pad button:nth-child(even){color:#edd299}
+#pad button.pressed{color:#20160b;background:#ffe7a0;box-shadow:0 0 11px #ffda77ad}
+#pad .ic{width:67%;height:67%;stroke-width:3;filter:drop-shadow(0 1px 2px #000)}
+#pad .pressed .ic{filter:none}
+#pad button:nth-child(even) .ic{width:57%;height:57%}
 #pad i{position:absolute;inset:38%;border-radius:50%;border:1px solid #e3c38d8f;background:linear-gradient(150deg,#233650,#0c192d);pointer-events:none}
 .actions{display:flex;gap:14px;align-items:flex-end;position:absolute;right:max(32px,env(safe-area-inset-right));bottom:calc(var(--bottom) + 9px)}
 .actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a1e32e8;box-shadow:0 4px 15px #09142177,inset 0 0 0 3px #03152672;border:1px solid #ffe19e;border-radius:50%;width:60px;height:60px;font-size:13px;gap:2px}
