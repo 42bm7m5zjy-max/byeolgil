@@ -34,7 +34,7 @@ let audible=load('bgm')!==false,ctx;
 function effect(type='touch'){
  if(!audible)return;
  try{
- ctx ||= new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+ ctx ||= new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
  const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
  const [a,b,d,w]=({touch:[880,510,.06,.045],hit:[155,39,.17,.16],special:[320,1200,.23,.07],heal:[510,830,.24,.08],win:[560,1180,.54,.07]})[type];
  o.type=type==='hit'?'triangle':'sine';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(w,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -43,7 +43,8 @@ function effect(type='touch'){
 }
 function drawTools(){
  tools.innerHTML=(mode==='home'?'<button class="round musicRoom" data-a="album">'+ic('music')+'음악실</button>':'')+round(audible?'소리 끄기':'소리 켜기','sound',audible?'sound':'mute')+
- (mode==='home'?(document.fullscreenEnabled?round(document.fullscreenElement?'전체 화면 종료':'전체 화면','full',document.fullscreenElement?'exit':'full'):round('화면 설정','display','menu')):round('게임 메뉴','menu','menu'))
+ (mode==='home'?(document.fullscreenEnabled?round(document.fullscreenElement?'전체 화면 종료':'전체 화면','full',document.fullscreenElement?'exit':'full'):round('화면 설정','display','menu')):round('게임 메뉴','menu','menu'));
+ Score.paintSound()
 }
 document.addEventListener('fullscreenchange',drawTools);
 function change(v,area){if(mode==="roam")stopWalking();root.scrollTop=root.scrollLeft=0;mode=v;root.className=v;drawTools();Score.sceneChange(v,area)}

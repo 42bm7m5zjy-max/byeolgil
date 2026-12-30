@@ -85,6 +85,7 @@ function ending(i){
 }
 function perform(action){
  let [cmd,z]=action.split(':'),i=Number(z);
+ if(cmd==='playerMode'){Score.changePlayer();return}
  if(cmd==='sound'){Score.toggle();return}
  if(cmd==='album'&&!lock){Score.room();return}
  if(cmd==='song'){Score.listen(z);return}

@@ -42,3 +42,19 @@ dialog:has(#album) .divider{margin:5px 0 12px}
  .songLevel input{min-height:30px}
 }
 @media(max-height:275px){dialog:has(#album){overflow:auto}.trackList{max-height:125px}}
+#tools .soundStart{width:116px;padding:0 8px;gap:6px;border-radius:25px;font:700 14px var(--display);color:#fff3ce;border-color:#ffda88;background:#102841f5}
+.soundStart .ic{color:#ffda88;width:17px}
+.playMode{display:block;color:#ffe6ac;background:#162e47;border:1px solid #a08157;border-radius:6px;min-height:36px;font-size:14px}
+dialog:has(#album){overflow-y:auto}
+#album .trackList{max-height:min(42dvh,calc(94dvh - 308px),395px);min-height:80px}
+@media(max-height:605px){
+ #album .trackList{max-height:calc(94dvh - 221px)}
+ .playMode{min-height:32px;font-size:13px}
+}
+@media(max-width:360px){
+ #tools .soundStart{width:104px}
+ #tools .soundStart,#tools .musicRoom{font-size:13px;padding:0 9px;gap:4px}
+}
+@media(max-aspect-ratio:4/5){
+ .home .titleBox{padding-top:calc(var(--safe) + max(5vh,50px))}
+}
