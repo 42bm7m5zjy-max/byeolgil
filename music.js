@@ -39,6 +39,7 @@ const Score=(()=>{
  // element also works where the graph cannot run or decode a track.
  let direct=load('byeolgil-music-direct')===true,media=null,started=false;
  let watchdog,observed,resumeTimer;
+ let requested=false,ownedSession=null;
  const choice=()=>preview||scene;
  const allowed=()=>!hidden&&!paused&&audible&&volume>0;
  const level=()=>volume*.007;
@@ -48,14 +49,30 @@ const Score=(()=>{
   output.gain.cancelScheduledValues(now);
   output.gain.setTargetAtTime(value,now,.012)
  }
+ // Ask for music playback only after an explicit sound action. Give the
+ // session back on mute, pause or page exit without changing other sessions.
+ function playbackSession(on){
+  try{
+   if(on&&requested){
+    const session=navigator.audioSession;
+    if(session&&session.type==='auto'){
+     session.type='playback';ownedSession=session
+    }
+   }else if(ownedSession){
+    if(ownedSession.type==='playback')ownedSession.type='auto';
+    ownedSession=null
+   }
+  }catch{} // Older and embedded browsers may disallow changing the session.
+ }
  function activate(){
+  requested=true;
   if(!audible){audible=true;write('bgm',true)}
   if(!volume){volume=60;write('byeolgil-music-volume',volume)}
   paused=false
  }
  function unlock(){
   if(!allowed())return;
-  started=true;
+  playbackSession(true);started=true;
   if(direct){sync();return}
   try{
    ctx ||= new (window.AudioContext||window.webkitAudioContext)();
@@ -139,7 +156,7 @@ const Score=(()=>{
  }
  function fail(job){
   if(pending!==job&&current!==job)return;
-  cancel();stop();failed=job.key;paint();
+  cancel();stop();playbackSession(false);failed=job.key;paint();
   if(!modal.open)toast('음악을 재생할 수 없어요. 스피커를 눌러 다시 시도하세요.')
  }
  function watch(job){
@@ -149,11 +166,15 @@ const Score=(()=>{
    if(job.media)fail(job);else fallback()
   },12000)
  }
+ function mediaLevel(){
+  // Some mobile browsers reserve media volume for the device controls.
+  try{media.volume=level()}catch{}
+ }
  function playMedia(job){
   try{
    media ||= new Audio();
    job.media=true;
-   media.loop=true;media.volume=level();
+   media.loop=true;mediaLevel();
    const file=tracks.get(job.key).url;
    media.onpause=()=>{if(current===job&&media.paused)paint()};
    media.onerror=()=>{if(media.error)fail(job)};
@@ -170,11 +191,12 @@ const Score=(()=>{
  }
  function sync(){
   if(!allowed()||!started){
-   clearResumeTimer();cancel();gainTo(0);stop(.025);paint();return
+   clearResumeTimer();cancel();gainTo(0);stop(.025);playbackSession(false);paint();return
   }
+  playbackSession(true);
   const key=choice(),sample=preview!==null;
   const same=voice=>voice&&voice.key===key&&voice.sample===sample;
-  if(direct&&media)media.volume=level();
+  if(direct&&media)mediaLevel();
   if(!direct)gainTo(level());
   if(same(current)&&(!direct||!media.paused)){
    cancel();failed=null;paint();return

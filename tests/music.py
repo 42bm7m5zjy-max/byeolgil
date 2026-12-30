@@ -47,6 +47,14 @@ def verify(browser, url, touch):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.add_init_script(PROBE)
+    if touch:
+        # Simulate a browser with audio session support and device-only volume.
+        page.add_init_script("""
+            Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}});
+            Object.defineProperty(HTMLMediaElement.prototype,'volume',{
+                get(){return 1}, set(){throw new Error('hardware volume')}
+            });
+        """)
     page.set_default_timeout(10000)
     page.goto(url)
     ev, wait = page.evaluate, page.wait_for_function
@@ -66,8 +74,12 @@ def verify(browser, url, touch):
     assert ev("document.querySelector('[data-a=sound]').title") == "음악 시작"
     click("sound")
     playing()
+    if touch:
+        assert ev("navigator.audioSession.type==='playback'")
     click("sound")
     wait("signal() === 0")
+    if touch:
+        assert ev("navigator.audioSession.type==='auto'")
     page.reload()
     click("album")
     assert ev("!audible && !window.meter")
@@ -85,8 +97,12 @@ def verify(browser, url, touch):
     assert ev("load('byeolgil-music-volume') === 60")
     ev("window.dispatchEvent(new Event('pagehide'))")
     wait("signal() === 0")
+    if touch:
+        assert ev("navigator.audioSession.type==='auto'")
     ev("window.dispatchEvent(new Event('pageshow'))")
     playing()
+    if touch:
+        assert ev("navigator.audioSession.type==='playback'")
     ev("ctx.suspend()")
     click("sound")
     playing()
