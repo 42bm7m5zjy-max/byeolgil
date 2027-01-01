@@ -1,0 +1,1682 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>RESONANCE · 피아노 리듬게임 DEMO</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="세 곡의 하이라이트를 네 개 또는 다섯 개의 건반으로 연주하세요.">
+<meta property="og:title" content="RESONANCE · 피아노 리듬게임">
+<meta property="og:description" content="Tina, Johnny C. Bad, The Decisive Battle 세 곡을 짧게 즐기는 비상업용 팬 데모">
+<meta property="og:image" content="https://42bm7m5zjy-max.github.io/byeolgil/resonance/assets/snow.webp">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071123"><style>@font-face{font-family:ResSerif;src:url("assets/fonts/CormorantGaramond_700Bold.ttf");font-weight:700}
+@font-face{font-family:Mono;src:url("assets/fonts/DMMono_400Regular.ttf")}@font-face{font-family:Num;src:url("assets/fonts/BarlowCondensed_700Bold.ttf");font-weight:700}
+:root{--gold:#f6d79a;--cream:#fff3d7;--sea:#87edee;--faint:#bfceda;--night:#081524;--rule:#f5d39754;--pad:clamp(22px,5vw,90px);--top:max(18px,env(safe-area-inset-top));--bottom:max(16px,env(safe-area-inset-bottom));--st:1;--keys:5;--bright:1;color-scheme:dark}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{padding:0;margin:0;height:100%;width:100%;overflow:hidden;background:#061020;color:#fff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none;word-break:keep-all;overscroll-behavior:none}
+body{isolation:isolate;position:relative;height:100%;height:100dvh}
+h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit;accent-color:var(--sea)}
+button,select{cursor:pointer;border:0;background:transparent;text-align:inherit;font-weight:600;transition:color .14s,background .14s}
+button{min-height:40px;padding:9px 15px}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+button:active{filter:brightness(1.2)}select{padding:9px;border:1px solid var(--rule);background:var(--night)}
+#stage,#shade,#dust,#ui,#overlay{position:absolute;inset:0;width:100%;height:100%}
+#stage{z-index:-4;background-size:cover;background-position:64% center;filter:brightness(var(--bright));background-color:#020713}
+[data-place=hall] #stage{background-image:url('assets/opera.webp');background-position:69% 50%}
+[data-place=snow] #stage{background-image:url('assets/snow.webp');background-position:70% center}
+[data-place=jazz] #stage,[data-place=keep] #stage{background-image:url('assets/stages.webp');background-size:max(300%,150vh) auto}
+[data-place=jazz] #stage{background-position:0% 57%}
+[data-place=keep] #stage{background-position:100% 47%}
+#shade{background:linear-gradient(90deg,#020914ce 0%,#03112275 38%,transparent 73%),linear-gradient(0deg,#010913bd,transparent 23%,transparent 76%,#0309185e);z-index:-3}
+#dust{z-index:-2;pointer-events:none}
+#ui{overflow:hidden;display:flex;flex-direction:column;animation:entry .32s ease}
+@keyframes entry{from{opacity:.2}to{opacity:1}}
+#notice{position:fixed;top:calc(var(--top) + 5px);left:50%;width:max-content;max-width:91%;transform:translateX(-50%);border:1px solid var(--rule);background:#051420f7;color:#fff3d4;pointer-events:none;z-index:9;opacity:0;transition:opacity .2s;text-align:center;font-size:.9rem}
+#notice.show{padding:12px 22px;opacity:1}
+.row,.bar,.foot,.actions,.brand,.card,.stats,.choice,.meters,.segment,.songBanner{display:flex;align-items:center;justify-content:space-between}
+.mono,.hint,kbd,.tag,.eyebrow{font-family:Mono,monospace;letter-spacing:.085em;font-size:clamp(.75rem,1vw,1rem);font-weight:400}
+.muted{color:var(--faint)}.gold,.tag,.eyebrow{color:var(--gold)}.cyan{color:var(--sea)}
+.big{font:700 clamp(26px,3.3vw,56px)/1 Num,sans-serif;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+.serif{font-family:ResSerif,serif;font-weight:700;line-height:1}small{font-size:.84rem}
+.brand{gap:12px;font:700 clamp(18px,2.2vw,34px) ResSerif;letter-spacing:.13em;color:var(--gold)}
+.icon{width:1.25em;height:1.25em;vertical-align:middle;stroke:currentColor;stroke-linecap:round;stroke-width:1.7;fill:none;flex:none}
+.bar,.foot{flex:none;gap:12px;background:#051020df;border-bottom:1px solid var(--rule);padding:var(--top) var(--pad) 16px;min-height:70px}
+.bar button,.foot button,.plain{display:inline-flex;align-items:center;gap:9px}
+.bar button,.foot button{padding:6px 0}
+.foot{background:#051020ea;border-block:1px solid var(--rule) 0;padding:10px var(--pad) var(--bottom);min-height:58px;color:var(--faint);font-size:14px}
+.foot span,.actions{gap:10px}
+kbd{display:inline-block;padding:.1em .4em;letter-spacing:0;border-radius:4px;color:var(--gold);border:1px solid #dbd2b36e;line-height:1.4}
+.hint{letter-spacing:0}
+.crest{display:flex;align-items:center;justify-content:center;gap:14px}
+.crest svg{width:min(9vw,6vh);height:min(9vw,6vh)}
+.crest:before,.crest:after{content:'';width:32%;height:1px;background:linear-gradient(90deg,transparent,#efca83)}
+.crest:after{transform:rotate(180deg)}
+.home{display:flex;flex:1;min-height:0;align-items:center;padding:0 var(--pad)}
+.homecontent{width:clamp(390px,46vw,850px)}
+h1{font:700 min(7.3vw,14vh)/1.18 ResSerif;letter-spacing:.01em;text-align:center;color:#ffedc5;text-shadow:0 4px 14px #000}
+.subtitle{text-align:center;color:#ffeacf;font-size:clamp(16px,1.54vw,26px);font-weight:500;letter-spacing:.55em;padding-left:.55em}
+.homeNav{width:min(87%,490px);margin:clamp(30px,7vh,90px) auto 0;display:grid}
+.homeNav button{display:flex;align-items:center;justify-content:space-between;padding:clamp(9px,1.7vh,21px) 22px clamp(9px,1.7vh,21px) 44px;font-size:clamp(17px,1.55vw,28px);border-block:1px solid transparent;position:relative;text-shadow:1px 2px 5px black}
+.homeNav .en{color:#d3dfeb;font:clamp(12px,1vw,17px) Mono;letter-spacing:.08em}
+.homeNav .current,.homeNav button:focus-visible{background:linear-gradient(90deg,#e9bb6538,#9c702413);border-color:var(--gold);color:#ffdfab}
+.homeNav .current:before{content:"";position:absolute;left:17px;width:.5em;height:.5em;transform:rotate(45deg);background:#ffdda2;box-shadow:0 0 11px #f9ce7b6e}
+.lights{position:absolute;right:var(--pad);bottom:calc(12% + var(--bottom));text-shadow:0 2px 6px black;text-align:right}
+.lamps{display:flex;justify-content:flex-end;gap:12px;margin-bottom:8px}
+.lamps i{height:10px;width:10px;border:1px solid #ffd997;transform:rotate(45deg);background:#071023}
+.lamps .lit{background:#ffe2a3;box-shadow:0 0 12px 4px #fabe6370}
+[data-scene=select] #shade{background:linear-gradient(90deg,#040d1d18 0%,#06132544 33%,#041020f7 52%,#061220 100%),linear-gradient(0deg,#000e1e 6%,#031020b5 31%,transparent 69%)}
+[data-scene=select] #stage{right:auto;width:65%;background-position:90% center}
+[data-scene=select][data-place=jazz] #stage{background-position:0% 42%}
+[data-scene=select][data-place=keep] #stage{background-position:100% 48%}
+.selectBody{flex:1;min-height:0;display:grid;grid-template-columns:47% 53%;align-items:stretch;overflow:auto}
+.poster{padding:3.3vw var(--pad);padding-right:2.5vw;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-shadow:0 2px 8px #020618}
+.poster h2,.result h2{font:700 clamp(45px,6.3vw,112px)/.98 ResSerif;color:#fff2d3;margin:12px 0}
+.poster h3{font-size:clamp(16px,1.55vw,28px);font-weight:500;margin:0 0 1.4em}
+.poster p{margin-top:.75em}
+.listpanel{margin:auto 0;padding:3.5vh var(--pad) 3.5vh 2vw;display:flex;flex-direction:column;gap:clamp(12px,2.3vh,26px)}
+.choice{gap:8px}
+.action,.choice button,.ghost{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #98aebf56;padding:12px 17px;min-height:45px;text-align:center;background:#102338b0}
+.choice button{flex:1;color:#c7d4df;font-family:Mono,sans-serif;font-weight:400;font-size:clamp(.85rem,1.2vw,1.2rem)}
+.choice button.selected{border-color:var(--sea);color:#03192b;background:var(--sea)}
+.choice.small button{padding:7px 12px;min-height:37px;font-size:14px}
+.choice.small{gap:5px}
+.action{background:linear-gradient(105deg,#e7bf7e,#fff0c5);border-color:var(--gold);color:#0c1d2f;font-weight:700}
+.action:hover{background:#fff4d5}
+.ghost{color:var(--gold);border-color:var(--rule);font-weight:500}
+.ghost:hover,.plain:hover,.bar button:hover,.foot button:hover{color:white}
+.songlist{border-top:1px solid #7c98ac55;margin-top:10px}
+.card{width:100%;display:grid;grid-template-columns:2.6em 1fr auto;gap:5px;border-bottom:1px solid #9bbad146;text-align:left;font-size:clamp(16px,1.55vw,28px);padding:clamp(11px,2.1vh,26px) 1.2em;color:#dfebf4}
+.card b{font:700 1.5em/1 Num}
+.card.active{background:linear-gradient(100deg,#ecc482,#fff1ca);color:#08182b}
+.card:not(.active):hover,.choice button:not(.selected):hover{background:#1b374e}
+.options{display:flex;align-items:center;gap:12px}
+.options>:first-child{flex:1}
+.launch{width:100%;justify-content:space-between;padding:15px 22px;font-size:clamp(17px,1.42vw,25px)}
+.control{width:100%;position:relative;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.divider{border-bottom:1px solid var(--rule)}
+#overlay:not([hidden]){z-index:6;background:#010610bb;display:grid;place-items:center;backdrop-filter:blur(6px);padding:var(--top) max(12px,3vw) var(--bottom);overflow:auto}
+.dialog{width:min(100%,610px);max-height:100%;overflow:auto;padding:clamp(18px,3vw,39px);background:linear-gradient(145deg,#10243a,#041121 70%);border:1px solid #c29d67;box-shadow:0 24px 110px #010718a8;touch-action:pan-y}
+.dialog h2{font-size:clamp(21px,2vw,30px);margin:0 0 6px}
+.dialog h3{font-size:1rem;margin:23px 0 9px;color:var(--gold)}
+.dialog p{line-height:1.7;color:var(--faint);font-size:15px}
+.dialog .stack{display:grid;gap:10px;margin-top:20px}
+.dialog section{padding:16px 0;border-bottom:1px solid #d8ecff26}
+.setting{display:grid;grid-template-columns:100px 1fr 76px;align-items:center;gap:12px;margin:8px 0;font-size:.94rem}
+.setting>input{width:100%;min-width:0;height:26px;margin:0}
+.setting output{text-align:right;color:var(--sea);font:14px Mono}
+.tapbtn{width:100%;min-height:110px;font-size:1.22rem}
+.close{font-size:25px;line-height:1;padding:5px 9px}
+.binding{width:100%;margin-top:12px}
+.binding button{min-width:0;overflow:hidden}
+.binding .rebind,.tapbtn.fl{background:var(--gold);color:#011324}
+.previewInfo{font-size:.9rem;color:var(--faint);min-height:23px}
+#win{display:flex;align-items:center;gap:8px}
+#win option{font-family:inherit}
+
+[data-scene=play] #shade{background:linear-gradient(0deg,#010c1def 1%,#04112145 42%,transparent 70%),linear-gradient(90deg,#030c1999,#03152412)}
+.field{position:absolute;left:max(4.7vw,env(safe-area-inset-left));width:clamp(335px,min(41vw,76vh),830px);top:0;bottom:0;border-inline:2px solid #d3ac63;box-shadow:0 0 0 5px #05101b,0 0 0 6px #886c3d,0 5px 38px #010510;touch-action:none;background:#040c19}
+.field canvas{display:block;width:100%;height:100%;touch-action:none}
+.pedal{position:absolute;right:calc(100% + 11px);height:100%;top:0;display:flex;justify-content:flex-end;align-items:center;background:#061226dc;color:var(--gold);border-inline:1px solid var(--rule);writing-mode:vertical-rl;width:clamp(22px,2.5vw,50px);padding:0 0 1.3em;font:clamp(10px,1.1vw,17px) Mono;letter-spacing:.16em}
+.pedal.on{color:#091422;background:var(--gold)}
+.panel{position:absolute;right:max(3.2vw,env(safe-area-inset-right));left:calc(max(4.7vw,env(safe-area-inset-left)) + clamp(335px,min(41vw,76vh),830px) + 3.5vw);top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #01101c}
+.songBanner{margin-top:calc(var(--top) + 1vh);padding:clamp(12px,1.65vw,30px);border-top:2px solid var(--gold);background:linear-gradient(90deg,#03101bef,#06172dda);gap:1vw}
+.songBanner .ttl{font:700 clamp(26px,3.2vw,65px)/1.08 ResSerif;color:#fff0cf;margin-top:.16em}
+.songBanner .big{white-space:nowrap}
+.scorebox{text-align:right;margin-left:auto}
+.pause{width:44px;height:44px;min-height:0;display:grid;place-items:center;padding:0;color:#ffdfab;font-size:24px;pointer-events:auto;background:#0312258c;border:1px solid #f9e1ad70;border-radius:50%}
+.judgeArea{position:absolute;bottom:19%;left:2%;min-width:10em;text-align:center;filter:drop-shadow(0 1px 5px #03060c)}
+.judgeArea .big{font-size:clamp(60px,7.7vw,140px);line-height:.97;color:var(--sea)}
+#lastJudge{font:700 clamp(33px,3.7vw,76px)/1 Num;color:#ffe9b0;letter-spacing:.04em;margin:.28em 0 .22em;min-height:1em}
+#delta{display:block;height:1.5em}
+.pulse{animation:hit .18s ease-out}
+@keyframes hit{from{transform:scale(1.12)}to{transform:scale(1)}}
+#progress{margin-bottom:calc(var(--bottom) + 2vh)}
+#progress .meter{margin-top:13px;height:6px;background:#adc0e74a;position:relative}
+.meter i{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0);background:var(--sea);box-shadow:0 0 9px #94ffff4d}
+#ready{position:absolute;top:4%;left:5%;width:90%;font-size:clamp(16px,1.7vw,34px);padding:14px 4px;border-block:1px solid var(--rule);background:#030d1ded;text-align:center;color:#fff3d5;pointer-events:none;font-weight:bold}
+#ready[hidden]{display:none}
+#ready b{font:700 clamp(40px,6vh,80px) Num;color:var(--sea)}
+#ready small{display:block;font-size:.77em;margin-bottom:7px;color:var(--faint)}
+[data-scene=result] #shade{background:linear-gradient(90deg,#021021f9,#031123dc 51%,#03102165)}
+.results{display:flex;flex-direction:column;align-items:stretch;justify-content:center;max-width:1650px;width:100%;margin:auto;overflow:auto;padding:var(--top) 7vw var(--bottom);gap:4vh}
+.result{display:grid;grid-template-columns:52% 43%;align-items:center;gap:5%;text-shadow:0 2px 8px #010619}
+.result h2{font-size:clamp(39px,5.4vw,94px)}
+.stats{padding:2.2vh 0;margin:2.6vh 0 1.6vh;border-block:1px solid var(--rule)}
+.count{padding:.48vh 0;font:clamp(16px,1.5vw,25px) Mono}
+.seal{width:clamp(160px,28vh,380px);aspect-ratio:1;border-radius:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px solid #fbe5a2;outline:2px solid #f5cf8d;outline-offset:8px;background:radial-gradient(#213447ec,#031022f5);box-shadow:0 0 50px #ffda8129;margin:12px auto 5vh;color:var(--gold)}
+.seal b{font:700 clamp(92px,17vh,235px)/.9 ResSerif;color:var(--cream)}
+.review{text-align:center;padding:17px;background:#041222d9}
+.review p{margin-top:7px;font-size:.95rem;color:#d6e3ee}
+.results .actions button{flex:1}
+@media (max-aspect-ratio:1/1) {
+ #shade{background:linear-gradient(0deg,#011026fb,#030c1edb 33%,transparent 70%,#020b1e7a)}
+ [data-place=hall] #stage{background-position:88% center}
+ [data-scene=home] #stage{background-size:auto 75%;background-position:85% top;background-repeat:no-repeat}
+ [data-scene=home] #shade{background:linear-gradient(0deg,#031122 3%,#031122 25%,#020c20da 45%,transparent 75%)}
+ .home{align-items:flex-end;padding-bottom:min(6vh,55px);justify-content:center}
+ .homecontent{width:min(94%,565px)}
+ h1{font-size:min(13vw,88px)}
+ .homeNav{width:100%;margin-top:4vh}
+ .homeNav button{padding-block:1.46vh}
+ .lights{bottom:auto;top:calc(var(--top) + 1.5vh);font-size:.8rem}
+ .lights .lamps{margin-bottom:4px}
+ .subtitle{font-size:15px}
+ .foot .hint,.desktop{display:none!important}
+ .foot{min-height:0;justify-content:center;font-size:13px}
+ [data-scene=select] #stage{width:100%;height:65%}
+ [data-scene=select] #shade{background:linear-gradient(0deg,#051224 35%,#051224 45%,#041020ad 68%,#020a1520)}
+ .selectBody{display:flex;flex-direction:column}
+ .poster{min-height:clamp(135px,25vh,360px);flex:1;padding:22px var(--pad) 12px}
+ .poster h2{font-size:clamp(34px,8vw,70px);margin:6px 0}
+ .poster h3,.poster p{font-size:14px;margin:0}.poster p{margin-top:6px}
+ .listpanel{padding:15px var(--pad) 18px;gap:1.7vh;width:100%;background:linear-gradient(0deg,#041120,#061422b3)}
+ .card{padding:1.1vh 13px}
+ .launch{min-height:50px;padding:13px 17px}
+ .bar{padding-bottom:8px;min-height:0}
+ .choice button{padding:11px 8px}.options{gap:6px}
+ [data-scene=play] #stage{width:100%;height:35%;background-position:75% 45%}
+ [data-scene=play][data-place=keep] #stage{background-position:right 35%}
+ [data-scene=play][data-place=jazz] #stage{background-position:left 43%}
+ [data-scene=play] #shade{background:linear-gradient(#051021da,transparent 19%,#051020bb 27%,#020a19)}
+ .field{left:0;right:0;top:26%;width:100%;border-width:0;border-top:1px solid var(--rule);box-shadow:none}
+ .pedal{display:none}
+ .panel{top:0;left:0;right:0;bottom:74%;padding:0 4vw;justify-content:flex-start}
+ .songBanner{background:transparent;border:0;margin-top:0;padding:var(--top) 0 0;gap:3vw}
+ .songBanner .ttl{font-size:clamp(22px,5.8vw,44px)}
+ .songBanner .mono{font-size:11px}
+ .songBanner .big{font-size:clamp(24px,6vw,42px)}
+ .pause{width:39px;height:39px;font-size:21px}
+ #progress{position:absolute;bottom:0;left:0;width:100%;margin:0}
+ #progress .meter{margin-top:7px;height:3px}
+ #progress .row{padding:0 4vw;font-size:11px}
+ .judgeArea{left:4vw;right:4vw;text-align:left;bottom:19%;display:flex;align-items:center;gap:7px}
+ .judgeArea .big{font-size:clamp(35px,5vh,60px)}
+ .judgeArea .mono{font-size:11px}
+ #lastJudge{margin:0 0 0 auto;font-size:clamp(24px,3.8vh,55px)}
+ #delta{position:absolute;right:0;bottom:-11px;font-size:10px}
+ .results{padding:var(--top) 6vw var(--bottom);gap:2vh;justify-content:flex-start}
+ .result{grid-template-columns:100%;gap:2vh}
+ .result h2{margin-block:7px;font-size:clamp(36px,6.8vh,66px)}
+ .stats{margin:1.7vh 0 1vh;padding:1.5vh 0}
+ .stats .big{font-size:32px}
+ .seal{width:clamp(95px,24vw,170px);margin:10px;outline-offset:4px;flex:none}
+ .seal b{font-size:clamp(48px,13vw,92px)}
+ .seal .mono{font-size:10px}
+ .resultRight{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .review{padding:11px;font-size:15px;text-align:left;flex:1}.review p{font-size:13px}
+ .results .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .results .actions .action{grid-column:1 / -1}
+ .results .actions button{padding:10px 8px}
+ [data-scene=result] #shade{background:#021124b8}
+}
+@media (max-height:600px) and (orientation:landscape){
+ :root{--top:8px;--bottom:8px;--pad:4vw}
+ .bar,.foot{min-height:0;padding-block:5px}.foot{font-size:12px}
+ .bar button,.foot button{min-height:30px}
+ .homecontent{width:45vw}.homeNav{margin-top:3vh}
+ .homeNav button{min-height:36px;padding-block:6px;font-size:15px}
+ .homeNav .en{font-size:11px}
+ .card{padding:5px 15px;min-height:35px;font-size:15px}
+ .listpanel{padding-block:8px;gap:7px}
+ .poster{padding-bottom:4vh}.poster h2{font-size:38px}
+ .launch,.choice button,.ghost{padding:7px 10px;min-height:34px;font-size:14px}
+ .listpanel .songlist{margin-top:3px}
+ .smallExtra{display:none}
+ .field{width:43vw;left:5vw}.panel{left:51vw}
+ .songBanner{padding:8px 10px}.songBanner .ttl{font-size:23px}.mono{font-size:10px}
+ .pause{height:32px;width:32px;font-size:16px}
+ .judgeArea{font-size:11px;bottom:19%}.judgeArea .big{font-size:36px}#lastJudge{font-size:25px}
+ .result h2{font-size:31px;margin:5px 0}.results{gap:13px;justify-content:flex-start}
+ .count{font-size:14px}.stats{margin:7px 0;padding:8px 0}
+ .review{padding:8px;font-size:14px}.review p{font-size:13px}
+ .seal{width:120px}.seal b{font-size:65px}
+}
+@media (pointer:coarse){.desktop,.hint{display:none!important}.field{padding-bottom:env(safe-area-inset-bottom)}}
+@media (max-width:470px){
+ .brand{font-size:16px;letter-spacing:.06em;gap:4px}.bar button{font-size:14px}
+ .bar{gap:7px}.bar .icon{height:1em;width:1em}
+ .options .ghost{padding-inline:9px}
+ .control{font-size:14px}
+ .setting{grid-template-columns:75px 1fr 53px;gap:5px;font-size:14px}
+ .setting output{font-size:12px}
+ .previewInfo{font-size:12px}
+ .card .mono{font-size:12px}
+}
+@media(max-height:670px) and (orientation:portrait){
+ .home{padding-bottom:3vh}.homeNav{margin-top:14px}
+ .poster{min-height:121px;padding:10px var(--pad)}.poster h2{font-size:31px}.poster h3{font-size:13px}.poster p{margin-top:3px}
+ .listpanel{gap:7px;padding-block:10px}.card{padding:6px 12px}
+ .songlist{margin-top:4px}.bar{padding-top:5px}
+ .launch,.choice button,.ghost{min-height:38px;padding-block:8px}
+ .panel .mono{font-size:10px}.judgeArea{bottom:22%}.judgeArea .big{font-size:29px}
+ .songBanner{padding-top:8px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.lights{padding:10px 17px;background:#051324a8;border-right:2px solid #c99655}
+#ready{max-height:64%;padding:9px}
+[data-scene=select] .poster{position:relative;isolation:isolate}
+[data-scene=select] .poster:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#030e1ebd,transparent 75%)}
+@media(max-aspect-ratio:1/1){.foot{justify-content:space-between}.lights{right:4vw;padding:6px 10px;font-size:12px}.lights .mono{font-size:10px}.lamps i{width:7px;height:7px}}
+@media (max-width:500px){.card{font-size:15px;grid-template-columns:2.1em 1fr auto}.songBanner .ttl{font-size:clamp(18px,5.2vw,31px)}.homeNav{margin-top:3vh}.poster h2{font-size:clamp(27px,8.7vw,44px)}}
+@media (max-width:720px) and (orientation:landscape){.panel .songBanner .ttl{font-size:20px}.panel .big{font-size:23px}.panel .mono{font-size:10px}.panel{right:1.5vw}.panel .songBanner{padding:7px}.homeNav button{padding-block:3px;min-height:33px}.homeNav .en{font-size:10px}.homeNav{width:100%}.poster h2{font-size:30px}.foot{min-height:29px}.results .actions{gap:6px}.results .actions button{font-size:14px;padding:8px 4px}.card{font-size:14px;grid-template-columns:1.7em 1fr auto;padding-inline:7px}}
+
+/* Short viewports keep the start action visible without moving the note highway. */
+@media (orientation:portrait) and (max-height:670px) {
+ [data-scene=select] .bar{min-height:36px;padding-block:3px}
+ [data-scene=select] .foot{padding-block:2px max(2px,env(safe-area-inset-bottom))}
+ [data-scene=select] .bar button,[data-scene=select] .foot button{min-height:32px}
+ [data-scene=select] .listpanel{gap:5px;padding-block:7px}
+ .listpanel .card{min-height:34px;padding-block:4px}
+ .poster{min-height:84px;padding-block:4px}
+ .poster h2{font-size:27px;margin:3px 0}
+ .poster .smallExtra,.poster h3{display:none}
+ .control select{padding:7px}
+ .card .mono{font-size:11px}
+ .results{padding-top:12px;gap:9px}
+ .stats{margin:7px 0;padding:7px 0}
+ .count{font-size:14px;padding-block:2px}
+ .results .actions button{min-height:36px;padding:6px}
+ .seal{margin:7px}
+}
+@media (orientation:landscape) and (max-height:470px) {
+ [data-scene=select] .foot{display:none}
+ [data-scene=select] .bar{padding-block:1px}
+ [data-scene=select] .listpanel{gap:5px;padding:5px var(--pad) 5px 2vw}
+ .listpanel .choice.small button{padding:4px 9px;min-height:29px}
+ .listpanel .card{min-height:30px;padding-block:3px}
+ .listpanel .control select{padding:4px}
+ .listpanel .previewInfo{font-size:12px;min-height:15px}
+ .listpanel .action,.listpanel .choice button,.listpanel .ghost{min-height:30px;padding:6px 11px}
+ .poster .smallExtra{display:none}
+ [data-scene=select] .bar .smallMode{display:flex}
+ .listpanel .tag{font-size:11px}
+}
+@media (orientation:landscape) and (min-height:471px),(orientation:portrait){[data-scene=select] .bar .smallMode{display:none}}
+@media (orientation:landscape) and (max-height:470px) and (max-width:720px){
+ [data-scene=select] .bar .brand{display:none}
+}
+@media(orientation:landscape) and (max-height:370px){
+ .listpanel .tag,.listpanel .tag+span,.listpanel .previewInfo{display:none}
+}
+
+
+/* The first screen is the playable stage. Keep inactive score fields off it. */
+[data-armed] #ui{cursor:pointer}
+[data-armed] .field{touch-action:manipulation}
+.stageMenu{pointer-events:auto;margin-left:auto;background:#061222b3;border:1px solid var(--rule);padding:8px 18px;color:var(--gold)}
+.pickup{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);width:min(100%,540px);padding:clamp(16px,3.8vh,36px) 7%;background:linear-gradient(90deg,#071426e8,#091b2bfc,#071426e8);border-block:1px solid #edce8b85;text-align:center}
+.pickup .serif{font-size:clamp(30px,min(4.4vw,7.5vh),66px);letter-spacing:.032em;color:var(--cream)}
+.cue{color:#d4e9fa;margin:10px auto 22px;font-size:clamp(14px,1.15vw,18px)}
+.pickup .action{font-size:clamp(18px,1.5vw,26px);width:100%;padding-block:14px}
+.pickup .row{gap:10px;margin-top:10px}
+.pickup .ghost{flex:1;font-size:1rem;padding-inline:4px}
+@media(max-aspect-ratio:1/1){
+ .pickup{top:39%}
+ .pickup .serif{font-size:clamp(33px,10vw,61px)}
+}
+@media(max-height:600px){
+ .pickup{padding:12px 6%}
+ .pickup .action,.pickup .ghost{padding-block:7px;min-height:38px}
+ .pickup .row{margin-top:6px}
+ .cue{margin:6px 0 12px;font-size:14px}
+}
+@media(max-height:370px){.pickup .serif{font-size:24px}.pickup{padding:7px 5%}}
+</style></head>
+<body data-scene="home" data-place="hall"><div id="stage" role="presentation"></div><div id="shade"></div><canvas id="dust" aria-hidden="true"></canvas>
+<main id="ui"></main><aside id="overlay" hidden></aside><div id="notice" role="status"></div>
+<noscript>브라우저에서 자바스크립트를 허용해 주세요.</noscript>
+<script>
+'use strict';
+const concert=[{"id":"snow","no":"01","title":"Tina","subtitle":"설원을 깨우는 첫 기차","style":"주선율 · 현악과 피아노","bpm":88,"levels":[2,7],"unit":0.17045454545454544,"preview":4,"bars":16,"len":43.63636363636363,"parts":[[0,"전주"],[4,"첫 선율"],[12,"아르페지오"]],"notes":[{"at":0,"p":[69,70,74],"v":0.65,"hand":"b","d":3.96},{"at":4,"p":[69,70,74],"v":0.65,"hand":"b","d":3.96},{"at":8,"p":[67,70,74],"v":0.65,"hand":"b","d":3.96},{"at":12,"p":[67,70,74],"v":0.65,"hand":"b","d":3.96},{"at":16,"p":[67,69,72],"v":0.71,"hand":"b","d":3.96},{"at":20,"p":[67,69,72],"v":0.71,"hand":"b","d":3.96},{"at":24,"p":[65,69,72],"v":0.71,"hand":"b","d":3.96},{"at":28,"p":[65,69,72],"v":0.71,"hand":"b","d":3.96},{"at":32,"p":[69,70,74],"v":0.77,"hand":"b","d":3.96},{"at":36,"p":[69,70,74],"v":0.77,"hand":"b","d":3.96},{"at":40,"p":[67,70,74],"v":0.77,"hand":"b","d":3.96},{"at":44,"p":[67,70,74],"v":0.77,"hand":"b","d":3.96},{"at":48,"p":[67,69,72],"v":0.83,"hand":"b","d":3.96},{"at":52,"p":[67,69,72],"v":0.83,"hand":"b","d":3.96},{"at":56,"p":[65,69,72],"v":0.83,"hand":"b","d":3.96},{"at":60,"p":[65,69,72],"v":0.83,"hand":"b","d":3.96},{"at":62,"p":[79],"v":0.89,"hand":"h","d":1},{"at":63,"p":[81],"v":0.89,"hand":"h","d":1},{"at":64,"p":[69,70,74],"v":0.62,"hand":"b","d":3.96},{"at":64,"p":[82],"v":1,"hand":"h","d":1},{"at":65,"p":[86],"v":0.89,"hand":"h","d":1},{"at":66,"p":[82],"v":0.89,"hand":"h","d":12},{"at":68,"p":[69,70,74],"v":0.62,"hand":"b","d":3.96},{"at":72,"p":[67,70,74],"v":0.62,"hand":"b","d":3.96},{"at":76,"p":[67,70,74],"v":0.62,"hand":"b","d":3.96},{"at":78,"p":[81],"v":0.89,"hand":"h","d":1},{"at":79,"p":[79],"v":0.89,"hand":"h","d":1},{"at":80,"p":[67,69,72],"v":0.62,"hand":"b","d":3.96},{"at":80,"p":[81],"v":1,"hand":"h","d":4},{"at":84,"p":[67,69,72],"v":0.62,"hand":"b","d":3.96},{"at":84,"p":[74],"v":1,"hand":"h","d":10},{"at":88,"p":[65,69,72],"v":0.62,"hand":"b","d":3.96},{"at":92,"p":[65,69,72],"v":0.62,"hand":"b","d":3.96},{"at":94,"p":[79],"v":0.89,"hand":"h","d":1},{"at":95,"p":[81],"v":0.89,"hand":"h","d":1},{"at":96,"p":[69,70,74],"v":0.62,"hand":"b","d":3.96},{"at":96,"p":[82],"v":1,"hand":"h","d":1},{"at":97,"p":[86],"v":0.89,"hand":"h","d":1},{"at":98,"p":[82],"v":0.89,"hand":"h","d":12},{"at":100,"p":[69,70,74],"v":0.62,"hand":"b","d":3.96},{"at":104,"p":[67,70,74],"v":0.62,"hand":"b","d":3.96},{"at":108,"p":[67,70,74],"v":0.62,"hand":"b","d":3.96},{"at":110,"p":[81],"v":0.89,"hand":"h","d":1},{"at":111,"p":[79],"v":0.89,"hand":"h","d":1},{"at":112,"p":[67,69,72],"v":0.62,"hand":"b","d":3.96},{"at":112,"p":[81],"v":1,"hand":"h","d":4},{"at":116,"p":[67,69,72],"v":0.62,"hand":"b","d":3.96},{"at":116,"p":[86],"v":1,"hand":"h","d":8},{"at":120,"p":[65,69,72],"v":0.62,"hand":"b","d":3.96},{"at":124,"p":[65,69,72],"v":0.62,"hand":"b","d":3.96},{"at":126,"p":[82],"v":0.89,"hand":"h","d":1},{"at":127,"p":[84],"v":0.89,"hand":"h","d":1},{"at":128,"p":[70,72,77],"v":0.62,"hand":"b","d":3.96},{"at":128,"p":[86],"v":1,"hand":"h","d":1},{"at":129,"p":[89],"v":0.89,"hand":"h","d":1},{"at":130,"p":[86],"v":0.89,"hand":"h","d":12},{"at":132,"p":[70,72,77],"v":0.62,"hand":"b","d":3.96},{"at":136,"p":[70,74,77],"v":0.62,"hand":"b","d":3.96},{"at":140,"p":[70,74,77],"v":0.62,"hand":"b","d":3.96},{"at":142,"p":[84],"v":0.89,"hand":"h","d":1},{"at":143,"p":[82],"v":0.89,"hand":"h","d":1},{"at":144,"p":[65,70,72],"v":0.62,"hand":"b","d":3.96},{"at":144,"p":[84],"v":1,"hand":"h","d":4},{"at":148,"p":[65,70,72],"v":0.62,"hand":"b","d":3.96},{"at":148,"p":[77],"v":1,"hand":"h","d":10},{"at":152,"p":[65,69,72],"v":0.62,"hand":"b","d":3.96},{"at":156,"p":[65,69,72],"v":0.62,"hand":"b","d":3.96},{"at":158,"p":[82],"v":0.89,"hand":"h","d":1},{"at":159,"p":[81],"v":0.89,"hand":"h","d":1},{"at":160,"p":[65,67,70],"v":0.62,"hand":"b","d":3.96},{"at":160,"p":[79],"v":1,"hand":"h","d":14},{"at":164,"p":[65,67,70],"v":0.62,"hand":"b","d":3.96},{"at":168,"p":[63,67,70],"v":0.62,"hand":"b","d":3.96},{"at":172,"p":[63,67,70],"v":0.62,"hand":"b","d":3.96},{"at":174,"p":[82],"v":0.89,"hand":"h","d":1},{"at":175,"p":[81],"v":0.89,"hand":"h","d":1},{"at":176,"p":[62,67,69],"v":0.62,"hand":"b","d":3.96},{"at":176,"p":[79],"v":1,"hand":"h","d":12},{"at":180,"p":[62,67,69],"v":0.62,"hand":"b","d":3.96},{"at":184,"p":[62,65,69],"v":0.62,"hand":"b","d":3.96},{"at":188,"p":[62,65,69],"v":0.62,"hand":"b","d":3.96},{"at":192,"p":[69,70,74],"v":0.62,"hand":"b","d":3.96},{"at":193,"p":[74],"v":0.89,"hand":"h","d":1},{"at":194,"p":[79],"v":0.89,"hand":"h","d":1},{"at":195,"p":[81],"v":0.89,"hand":"h","d":1},{"at":196,"p":[69,70,74],"v":0.62,"hand":"b","d":3.96},{"at":196,"p":[84],"v":1,"hand":"h","d":1},{"at":197,"p":[82],"v":0.89,"hand":"h","d":1},{"at":198,"p":[81],"v":0.89,"hand":"h","d":1},{"at":199,"p":[82],"v":0.89,"hand":"h","d":1},{"at":200,"p":[67,70,74],"v":0.62,"hand":"b","d":3.96},{"at":200,"p":[87],"v":1,"hand":"h","d":1},{"at":201,"p":[86],"v":0.89,"hand":"h","d":1},{"at":202,"p":[85],"v":0.89,"hand":"h","d":1},{"at":203,"p":[86],"v":0.89,"hand":"h","d":1},{"at":204,"p":[67,70,74],"v":0.62,"hand":"b","d":3.96},{"at":204,"p":[81],"v":1,"hand":"h","d":1},{"at":205,"p":[91],"v":0.89,"hand":"h","d":1},{"at":206,"p":[90],"v":0.89,"hand":"h","d":1},{"at":207,"p":[91],"v":0.89,"hand":"h","d":1},{"at":208,"p":[67,69,72],"v":0.62,"hand":"b","d":3.96},{"at":208,"p":[91],"v":1,"hand":"h","d":6},{"at":212,"p":[67,69,72],"v":0.62,"hand":"b","d":3.96},{"at":214,"p":[89],"v":0.89,"hand":"h","d":1},{"at":215,"p":[88],"v":0.89,"hand":"h","d":1},{"at":216,"p":[65,69,72],"v":0.62,"hand":"b","d":3.96},{"at":216,"p":[89],"v":1,"hand":"h","d":8},{"at":220,"p":[65,69,72],"v":0.62,"hand":"b","d":3.96},{"at":224,"p":[65,67,70],"v":0.62,"hand":"b","d":3.96},{"at":224,"p":[89],"v":1,"hand":"h","d":6},{"at":228,"p":[65,67,70],"v":0.62,"hand":"b","d":3.96},{"at":230,"p":[87],"v":0.89,"hand":"h","d":1},{"at":231,"p":[86],"v":0.89,"hand":"h","d":1},{"at":232,"p":[63,67,70],"v":0.62,"hand":"b","d":3.96},{"at":232,"p":[87],"v":1,"hand":"h","d":8},{"at":236,"p":[63,67,70],"v":0.62,"hand":"b","d":3.96},{"at":240,"p":[62,67,69],"v":0.63,"hand":"b","d":4},{"at":240,"p":[87],"v":1,"hand":"h","d":6},{"at":244,"p":[62,67,69],"v":0.59564,"hand":"b","d":4},{"at":246,"p":[86],"v":0.76055,"hand":"h","d":1},{"at":247,"p":[85],"v":0.72009,"hand":"h","d":1},{"at":248,"p":[62,65,69],"v":0.48109,"hand":"b","d":7.8},{"at":248,"p":[86],"v":0.76364,"hand":"h","d":1},{"at":249,"p":[82],"v":0.63918,"hand":"h","d":1},{"at":250,"p":[78],"v":0.59873,"hand":"h","d":1},{"at":251,"p":[74],"v":0.55827,"hand":"h","d":1},{"at":252,"p":[69],"v":0.58182,"hand":"h","d":1},{"at":253,"p":[66],"v":0.47736,"hand":"h","d":1},{"at":254,"p":[67],"v":0.43691,"hand":"h","d":1},{"at":255,"p":[69],"v":0.39645,"hand":"h","d":1}]},{"id":"jazz","no":"08","title":"Johnny C. Bad","subtitle":"자정의 피아노 클럽","style":"스윙 · 엇박과 셋잇단음표","bpm":130,"levels":[6,10],"unit":0.11538461538461539,"preview":2,"bars":14,"len":25.846153846153847,"parts":[[0,"인트로"],[2,"첫 스윙"],[6,"베이스"],[10,"턴어라운드"]],"notes":[{"at":0,"p":[80],"v":0.6528,"hand":"b","d":1,"inner":true},{"at":0,"p":[73],"v":0.73,"hand":"b","d":3.5},{"at":0,"p":[88],"v":1.02,"hand":"h","d":1},{"at":1,"p":[85],"v":0.9078,"hand":"h","d":1},{"at":2,"p":[82],"v":0.9078,"hand":"h","d":1},{"at":3,"p":[79],"v":0.9078,"hand":"h","d":1},{"at":4,"p":[76],"v":0.6528,"hand":"b","d":1,"inner":true},{"at":4,"p":[70],"v":0.73,"hand":"b","d":3.5},{"at":4,"p":[85],"v":1.02,"hand":"h","d":1},{"at":5,"p":[82],"v":0.9078,"hand":"h","d":1},{"at":6,"p":[79],"v":0.9078,"hand":"h","d":1},{"at":7,"p":[76],"v":0.9078,"hand":"h","d":1},{"at":8,"p":[73],"v":0.6528,"hand":"b","d":1,"inner":true},{"at":8,"p":[67],"v":0.73,"hand":"b","d":3.5},{"at":8,"p":[82],"v":1.02,"hand":"h","d":1},{"at":9,"p":[79],"v":0.9078,"hand":"h","d":1},{"at":10,"p":[76],"v":0.9078,"hand":"h","d":1},{"at":11,"p":[73],"v":0.9078,"hand":"h","d":1},{"at":12,"p":[69],"v":0.6528,"hand":"b","d":1,"inner":true},{"at":12,"p":[64],"v":0.73,"hand":"b","d":3.5},{"at":12,"p":[79],"v":1.02,"hand":"h","d":1},{"at":13,"p":[76],"v":0.9078,"hand":"h","d":1},{"at":14,"p":[73],"v":0.9078,"hand":"h","d":1},{"at":15,"p":[71],"v":0.9078,"hand":"h","d":1},{"at":16,"p":[68,71],"v":0.6528,"hand":"b","d":2.6,"inner":true},{"at":16,"p":[40,52],"v":0.73,"hand":"b","d":2.6},{"at":16,"p":[80],"v":1.02,"hand":"h","d":2.6},{"at":19,"p":[69,73],"v":0.58099,"hand":"b","d":1,"inner":true},{"at":19,"p":[36,48],"v":0.6497,"hand":"b","d":1},{"at":19,"p":[81],"v":0.9078,"hand":"h","d":1},{"at":20,"p":[70,74],"v":0.6528,"hand":"b","d":2.6,"inner":true},{"at":20,"p":[35,47],"v":0.73,"hand":"b","d":2.6},{"at":20,"p":[82],"v":1.02,"hand":"h","d":2.6},{"at":23,"p":[71,75],"v":0.58099,"hand":"b","d":8.5,"inner":true},{"at":23,"p":[34,46],"v":0.6497,"hand":"b","d":8.5},{"at":23,"p":[83],"v":0.9078,"hand":"h","d":8.5},{"at":32,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":32,"p":[28],"v":0.73,"hand":"b","d":1.8},{"at":32,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":35,"p":[40],"v":0.6497,"hand":"b","d":1.8},{"at":35,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":36,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":36,"p":[32],"v":0.73,"hand":"b","d":1.8},{"at":36,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":39,"p":[44],"v":0.6497,"hand":"b","d":1.8},{"at":39,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":40,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":40,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":40,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":43,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":43,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":43,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":44,"p":[37],"v":0.73,"hand":"b","d":1.8},{"at":47,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":47,"p":[49],"v":0.6497,"hand":"b","d":1.8},{"at":47,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":48,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":48,"p":[38],"v":0.73,"hand":"b","d":1.8},{"at":48,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":51,"p":[50],"v":0.6497,"hand":"b","d":1.8},{"at":51,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":52,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":52,"p":[37],"v":0.73,"hand":"b","d":1.8},{"at":52,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":55,"p":[71],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":55,"p":[49],"v":0.6497,"hand":"b","d":1.8},{"at":55,"p":[80],"v":0.9078,"hand":"h","d":1.35},{"at":56,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":59,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":59,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":59,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":60,"p":[32],"v":0.73,"hand":"b","d":1.8},{"at":63,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":63,"p":[44],"v":0.6497,"hand":"b","d":1.8},{"at":63,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":64,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":64,"p":[28],"v":0.73,"hand":"b","d":1.8},{"at":64,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":67,"p":[40],"v":0.6497,"hand":"b","d":1.8},{"at":67,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":68,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":68,"p":[32],"v":0.73,"hand":"b","d":1.8},{"at":68,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":71,"p":[44],"v":0.6497,"hand":"b","d":1.8},{"at":71,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":72,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":72,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":72,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":75,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":75,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":75,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":76,"p":[37],"v":0.73,"hand":"b","d":1.8},{"at":79,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":79,"p":[49],"v":0.6497,"hand":"b","d":1.8},{"at":79,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":80,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":80,"p":[38],"v":0.73,"hand":"b","d":1.8},{"at":80,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":83,"p":[50],"v":0.6497,"hand":"b","d":1.8},{"at":83,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":84,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":84,"p":[37],"v":0.73,"hand":"b","d":1.8},{"at":84,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":87,"p":[71],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":87,"p":[49],"v":0.6497,"hand":"b","d":1.8},{"at":87,"p":[80],"v":0.9078,"hand":"h","d":1.35},{"at":88,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":91,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":91,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":91,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":92,"p":[32],"v":0.73,"hand":"b","d":1.8},{"at":95,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":95,"p":[44],"v":0.6497,"hand":"b","d":1.8},{"at":95,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":96,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":96,"p":[33],"v":0.73,"hand":"b","d":1.8},{"at":96,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":99,"p":[45],"v":0.6497,"hand":"b","d":1.8},{"at":99,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":100,"p":[74],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":100,"p":[37],"v":0.73,"hand":"b","d":1.8},{"at":100,"p":[83],"v":1.02,"hand":"h","d":1.35},{"at":103,"p":[49],"v":0.6497,"hand":"b","d":1.8},{"at":103,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":104,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":104,"p":[40],"v":0.73,"hand":"b","d":1.8},{"at":104,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":107,"p":[52],"v":0.6497,"hand":"b","d":1.8},{"at":107,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":108,"p":[42],"v":0.73,"hand":"b","d":1.8},{"at":111,"p":[54],"v":0.6497,"hand":"b","d":1.8},{"at":111,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":112,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":112,"p":[43],"v":0.73,"hand":"b","d":1.8},{"at":112,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":115,"p":[55],"v":0.6497,"hand":"b","d":1.8},{"at":115,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":116,"p":[74],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":116,"p":[42],"v":0.73,"hand":"b","d":1.8},{"at":116,"p":[83],"v":1.02,"hand":"h","d":1.35},{"at":119,"p":[73],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":119,"p":[54],"v":0.6497,"hand":"b","d":1.8},{"at":119,"p":[81],"v":0.9078,"hand":"h","d":1.35},{"at":120,"p":[40],"v":0.73,"hand":"b","d":1.8},{"at":123,"p":[52],"v":0.6497,"hand":"b","d":1.8},{"at":123,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":124,"p":[37],"v":0.73,"hand":"b","d":1.8},{"at":127,"p":[49],"v":0.6497,"hand":"b","d":1.8},{"at":127,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":128,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":128,"p":[28],"v":0.73,"hand":"b","d":1.8},{"at":128,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":131,"p":[40],"v":0.6497,"hand":"b","d":1.8},{"at":131,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":132,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":132,"p":[32],"v":0.73,"hand":"b","d":1.8},{"at":132,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":135,"p":[44],"v":0.6497,"hand":"b","d":1.8},{"at":135,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":136,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":136,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":136,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":139,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":139,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":139,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":140,"p":[37],"v":0.73,"hand":"b","d":1.8},{"at":143,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":143,"p":[49],"v":0.6497,"hand":"b","d":1.8},{"at":143,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":144,"p":[71],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":144,"p":[38],"v":0.73,"hand":"b","d":1.8},{"at":144,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":147,"p":[50],"v":0.6497,"hand":"b","d":1.8},{"at":147,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":148,"p":[73],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":148,"p":[37],"v":0.73,"hand":"b","d":1.8},{"at":148,"p":[81],"v":1.02,"hand":"h","d":1.35},{"at":151,"p":[71],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":151,"p":[49],"v":0.6497,"hand":"b","d":1.8},{"at":151,"p":[80],"v":0.9078,"hand":"h","d":1.35},{"at":152,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":155,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":155,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":155,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":156,"p":[32],"v":0.73,"hand":"b","d":1.8},{"at":159,"p":[68],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":159,"p":[44],"v":0.6497,"hand":"b","d":1.8},{"at":159,"p":[76],"v":0.9078,"hand":"h","d":1.35},{"at":160,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":160,"p":[74],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":160,"p":[83],"v":1.02,"hand":"h","d":1.35},{"at":163,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":163,"p":[76],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":163,"p":[83],"v":0.9078,"hand":"h","d":1.35},{"at":164,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":164,"p":[77],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":164,"p":[83],"v":1.02,"hand":"h","d":1.35},{"at":167,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":167,"p":[78],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":167,"p":[83],"v":0.9078,"hand":"h","d":1.35},{"at":168,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":168,"p":[74],"v":1.02,"hand":"h","d":1.35},{"at":171,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":171,"p":[71],"v":0.9078,"hand":"h","d":1.35},{"at":172,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":175,"p":[47],"v":0.6497,"hand":"b","d":1.8},{"at":175,"p":[71],"v":0.9078,"hand":"h","d":1.35},{"at":176,"p":[33],"v":0.73,"hand":"b","d":1.8},{"at":176,"p":[73],"v":1.02,"hand":"h","d":1.3},{"at":179,"p":[45],"v":0.6497,"hand":"b","d":1.8},{"at":179,"p":[76],"v":0.9078,"hand":"h","d":1.3},{"at":180,"p":[33],"v":0.73,"hand":"b","d":1.8},{"at":180,"p":[78],"v":1.02,"hand":"h","d":1.3},{"at":183,"p":[45],"v":0.6497,"hand":"b","d":1.8},{"at":183,"p":[79],"v":0.9078,"hand":"h","d":1.3},{"at":184,"p":[33],"v":0.73,"hand":"b","d":1.8},{"at":187,"p":[45],"v":0.6497,"hand":"b","d":1.8},{"at":187,"p":[79],"v":0.9078,"hand":"h","d":1.3},{"at":188,"p":[33],"v":0.73,"hand":"b","d":1.8},{"at":188,"p":[78],"v":1.02,"hand":"h","d":1.3},{"at":189.33333333333334,"p":[76],"v":0.9078,"hand":"h","d":1.3},{"at":190.66666666666666,"p":[73],"v":0.9078,"hand":"h","d":1.3},{"at":191,"p":[45],"v":0.6497,"hand":"b","d":1.8},{"at":192,"p":[28],"v":0.73,"hand":"b","d":1.8},{"at":192,"p":[76],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":192,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":195,"p":[40],"v":0.6497,"hand":"b","d":1.8},{"at":195,"p":[71],"v":0.9078,"hand":"h","d":1.35},{"at":196,"p":[32],"v":0.73,"hand":"b","d":1.8},{"at":196,"p":[74],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":196,"p":[80],"v":1.02,"hand":"h","d":1.35},{"at":199,"p":[44],"v":0.6497,"hand":"b","d":1.8},{"at":199,"p":[75],"v":0.9078,"hand":"h","d":1.35},{"at":200,"p":[33],"v":0.73,"hand":"b","d":1.8},{"at":200,"p":[76],"v":1.02,"hand":"h","d":1.35},{"at":203,"p":[45],"v":0.6497,"hand":"b","d":1.8},{"at":203,"p":[73],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":203,"p":[81],"v":0.9078,"hand":"h","d":1.35},{"at":204,"p":[34],"v":0.73,"hand":"b","d":1.8},{"at":207,"p":[46],"v":0.6497,"hand":"b","d":1.8},{"at":207,"p":[70],"v":0.58099,"hand":"b","d":1.35,"inner":true},{"at":207,"p":[79],"v":0.9078,"hand":"h","d":1.35},{"at":208,"p":[35],"v":0.73,"hand":"b","d":1.8},{"at":208,"p":[80],"v":0.6528,"hand":"b","d":1.35,"inner":true},{"at":208,"p":[83],"v":1.02,"hand":"h","d":1.35},{"at":211,"p":[47],"v":0.64379,"hand":"b","d":1.8},{"at":211,"p":[71],"v":0.89955,"hand":"h","d":1.35},{"at":212,"p":[35],"v":0.69018,"hand":"b","d":1.8},{"at":212,"p":[80],"v":0.61719,"hand":"b","d":1.35,"inner":true},{"at":212,"p":[82],"v":0.96436,"hand":"h","d":1.35},{"at":215,"p":[47],"v":0.52567,"hand":"b","d":1.8},{"at":215,"p":[71],"v":0.73449,"hand":"h","d":1.35},{"at":216,"p":[35],"v":0.55745,"hand":"b","d":1.8},{"at":216,"p":[76],"v":0.4985,"hand":"b","d":1.35,"inner":true},{"at":216,"p":[80],"v":0.77891,"hand":"h","d":1.35},{"at":219,"p":[47],"v":0.40754,"hand":"b","d":1.8},{"at":219,"p":[71],"v":0.56944,"hand":"h","d":1.35},{"at":220,"p":[35],"v":0.42473,"hand":"b","d":1.8},{"at":220,"p":[74],"v":0.37981,"hand":"b","d":1.35,"inner":true},{"at":220,"p":[78],"v":0.59345,"hand":"h","d":1.35},{"at":223,"p":[47],"v":0.28941,"hand":"b","d":1},{"at":223,"p":[71],"v":0.40438,"hand":"h","d":1}]},{"id":"keep","no":"10","title":"The Decisive Battle","subtitle":"공중 요새의 마지막 밤","style":"주선율 · 빠른 도약","bpm":154,"levels":[7,12],"unit":0.09740259740259741,"preview":4,"bars":16,"len":24.935064935064936,"parts":[[0,"방어막"],[4,"돌입"],[8,"회랑"],[12,"상승"]],"notes":[{"at":0,"p":[81],"v":0.64,"hand":"b","d":0.96,"inner":true},{"at":0,"p":[57,60,64],"v":0.79,"hand":"b","d":1.85},{"at":0,"p":[76],"v":1,"hand":"h","d":0.96},{"at":1,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":3,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":3,"p":[57,60,65],"v":0.7031,"hand":"b","d":1.85},{"at":3,"p":[77],"v":0.89,"hand":"h","d":0.96},{"at":4,"p":[72],"v":1,"hand":"h","d":0.96},{"at":6,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":6,"p":[57,60,66],"v":0.7031,"hand":"b","d":1.85},{"at":6,"p":[78],"v":0.89,"hand":"h","d":0.96},{"at":7,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":9,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":9,"p":[57,60,65],"v":0.7031,"hand":"b","d":1.85},{"at":9,"p":[77],"v":0.89,"hand":"h","d":0.96},{"at":10,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":12,"p":[81],"v":0.64,"hand":"b","d":0.96,"inner":true},{"at":12,"p":[57,59,60],"v":0.79,"hand":"b","d":1.85},{"at":12,"p":[76],"v":1,"hand":"h","d":0.96},{"at":13,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":14,"p":[71,81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":14,"p":[57,60,63],"v":0.7031,"hand":"b","d":1.85},{"at":14,"p":[78],"v":0.89,"hand":"h","d":0.96},{"at":16,"p":[81],"v":0.64,"hand":"b","d":0.96,"inner":true},{"at":16,"p":[57,60,64],"v":0.79,"hand":"b","d":1.85},{"at":16,"p":[76],"v":1,"hand":"h","d":0.96},{"at":17,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":19,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":19,"p":[57,60,65],"v":0.7031,"hand":"b","d":1.85},{"at":19,"p":[77],"v":0.89,"hand":"h","d":0.96},{"at":20,"p":[72],"v":1,"hand":"h","d":0.96},{"at":22,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":22,"p":[57,60,66],"v":0.7031,"hand":"b","d":1.85},{"at":22,"p":[78],"v":0.89,"hand":"h","d":0.96},{"at":23,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":25,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":25,"p":[57,60,65],"v":0.7031,"hand":"b","d":1.85},{"at":25,"p":[77],"v":0.89,"hand":"h","d":0.96},{"at":26,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":28,"p":[81],"v":0.64,"hand":"b","d":0.96,"inner":true},{"at":28,"p":[57,59,60],"v":0.79,"hand":"b","d":1.85},{"at":28,"p":[76],"v":1,"hand":"h","d":0.96},{"at":29,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":30,"p":[71,81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":30,"p":[57,60,63],"v":0.7031,"hand":"b","d":1.85},{"at":30,"p":[78],"v":0.89,"hand":"h","d":0.96},{"at":32,"p":[81],"v":0.64,"hand":"b","d":0.96,"inner":true},{"at":32,"p":[57,60,64],"v":0.79,"hand":"b","d":1.85},{"at":32,"p":[76],"v":1,"hand":"h","d":0.96},{"at":33,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":35,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":35,"p":[57,60,65],"v":0.7031,"hand":"b","d":1.85},{"at":35,"p":[77],"v":0.89,"hand":"h","d":0.96},{"at":36,"p":[72],"v":1,"hand":"h","d":0.96},{"at":38,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":38,"p":[57,60,66],"v":0.7031,"hand":"b","d":1.85},{"at":38,"p":[78],"v":0.89,"hand":"h","d":0.96},{"at":39,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":41,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":41,"p":[57,60,65],"v":0.7031,"hand":"b","d":1.85},{"at":41,"p":[77],"v":0.89,"hand":"h","d":0.96},{"at":42,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":44,"p":[81],"v":0.64,"hand":"b","d":0.96,"inner":true},{"at":44,"p":[57,59,60],"v":0.79,"hand":"b","d":1.85},{"at":44,"p":[76],"v":1,"hand":"h","d":0.96},{"at":45,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":46,"p":[71,81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":46,"p":[57,60,63],"v":0.7031,"hand":"b","d":1.85},{"at":46,"p":[78],"v":0.89,"hand":"h","d":0.96},{"at":48,"p":[81],"v":0.64,"hand":"b","d":0.96,"inner":true},{"at":48,"p":[57,60,64],"v":0.79,"hand":"b","d":1.85},{"at":48,"p":[76],"v":1,"hand":"h","d":0.96},{"at":49,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":51,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":51,"p":[57,60,65],"v":0.7031,"hand":"b","d":1.85},{"at":51,"p":[77],"v":0.89,"hand":"h","d":0.96},{"at":52,"p":[72],"v":1,"hand":"h","d":0.96},{"at":54,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":54,"p":[57,60,66],"v":0.7031,"hand":"b","d":1.85},{"at":54,"p":[78],"v":0.89,"hand":"h","d":0.96},{"at":55,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":57,"p":[81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":57,"p":[57,60,65],"v":0.7031,"hand":"b","d":1.85},{"at":57,"p":[77],"v":0.89,"hand":"h","d":0.96},{"at":58,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":60,"p":[81],"v":0.64,"hand":"b","d":0.96,"inner":true},{"at":60,"p":[57,59,60],"v":0.79,"hand":"b","d":1.85},{"at":60,"p":[76],"v":1,"hand":"h","d":0.96},{"at":61,"p":[72],"v":0.89,"hand":"h","d":0.96},{"at":62,"p":[71,81],"v":0.5696,"hand":"b","d":0.96,"inner":true},{"at":62,"p":[57,60,63],"v":0.7031,"hand":"b","d":1.85},{"at":62,"p":[78],"v":0.89,"hand":"h","d":0.96},{"at":64,"p":[62],"v":0.64,"hand":"b","d":2,"inner":true},{"at":64,"p":[41,48],"v":0.79,"hand":"b","d":2.7},{"at":64,"p":[69],"v":1,"hand":"h","d":2},{"at":66,"p":[69],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":66,"p":[76],"v":0.89,"hand":"h","d":2},{"at":67,"p":[41,48],"v":0.7031,"hand":"b","d":2.7},{"at":68,"p":[67],"v":0.64,"hand":"b","d":1,"inner":true},{"at":68,"p":[74],"v":1,"hand":"h","d":1},{"at":69,"p":[65],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":69,"p":[72],"v":0.89,"hand":"h","d":2},{"at":70,"p":[41,48],"v":0.7031,"hand":"b","d":1.7},{"at":71,"p":[64],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":71,"p":[71],"v":0.89,"hand":"h","d":2},{"at":72,"p":[41,48],"v":0.79,"hand":"b","d":2.7},{"at":73,"p":[65],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":73,"p":[72],"v":0.89,"hand":"h","d":1},{"at":74,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":74,"p":[74],"v":0.89,"hand":"h","d":2},{"at":75,"p":[41,48],"v":0.7031,"hand":"b","d":2.7},{"at":76,"p":[64],"v":0.64,"hand":"b","d":2,"inner":true},{"at":76,"p":[71],"v":1,"hand":"h","d":2},{"at":78,"p":[60],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":78,"p":[41,48],"v":0.7031,"hand":"b","d":1.7},{"at":78,"p":[67],"v":0.89,"hand":"h","d":2},{"at":80,"p":[62],"v":0.64,"hand":"b","d":2,"inner":true},{"at":80,"p":[40,47],"v":0.79,"hand":"b","d":2.7},{"at":80,"p":[69],"v":1,"hand":"h","d":2},{"at":82,"p":[69],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":82,"p":[76],"v":0.89,"hand":"h","d":2},{"at":83,"p":[40,47],"v":0.7031,"hand":"b","d":2.7},{"at":84,"p":[67],"v":0.64,"hand":"b","d":1,"inner":true},{"at":84,"p":[74],"v":1,"hand":"h","d":1},{"at":85,"p":[65],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":85,"p":[72],"v":0.89,"hand":"h","d":2},{"at":86,"p":[40,47],"v":0.7031,"hand":"b","d":1.7},{"at":87,"p":[64],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":87,"p":[71],"v":0.89,"hand":"h","d":2},{"at":88,"p":[40,47],"v":0.79,"hand":"b","d":2.7},{"at":89,"p":[65],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":89,"p":[72],"v":0.89,"hand":"h","d":1},{"at":90,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":90,"p":[74],"v":0.89,"hand":"h","d":2},{"at":91,"p":[40,47],"v":0.7031,"hand":"b","d":2.7},{"at":92,"p":[64],"v":0.64,"hand":"b","d":2,"inner":true},{"at":92,"p":[71],"v":1,"hand":"h","d":2},{"at":94,"p":[60],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":94,"p":[40,47],"v":0.7031,"hand":"b","d":1.7},{"at":94,"p":[67],"v":0.89,"hand":"h","d":2},{"at":96,"p":[62],"v":0.64,"hand":"b","d":2,"inner":true},{"at":96,"p":[38,45],"v":0.79,"hand":"b","d":2.7},{"at":96,"p":[69],"v":1,"hand":"h","d":2},{"at":98,"p":[69],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":98,"p":[76],"v":0.89,"hand":"h","d":2},{"at":99,"p":[38,45],"v":0.7031,"hand":"b","d":2.7},{"at":100,"p":[67],"v":0.64,"hand":"b","d":1,"inner":true},{"at":100,"p":[74],"v":1,"hand":"h","d":1},{"at":101,"p":[65],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":101,"p":[72],"v":0.89,"hand":"h","d":2},{"at":102,"p":[38,45],"v":0.7031,"hand":"b","d":1.7},{"at":103,"p":[64],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":103,"p":[71],"v":0.89,"hand":"h","d":2},{"at":104,"p":[38,45],"v":0.79,"hand":"b","d":2.7},{"at":105,"p":[65],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":105,"p":[72],"v":0.89,"hand":"h","d":1},{"at":106,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":106,"p":[74],"v":0.89,"hand":"h","d":2},{"at":107,"p":[38,45],"v":0.7031,"hand":"b","d":2.7},{"at":108,"p":[64],"v":0.64,"hand":"b","d":2,"inner":true},{"at":108,"p":[71],"v":1,"hand":"h","d":2},{"at":110,"p":[60],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":110,"p":[38,45],"v":0.7031,"hand":"b","d":1.7},{"at":110,"p":[67],"v":0.89,"hand":"h","d":2},{"at":112,"p":[62],"v":0.64,"hand":"b","d":2,"inner":true},{"at":112,"p":[36,43],"v":0.79,"hand":"b","d":2.7},{"at":112,"p":[69],"v":1,"hand":"h","d":2},{"at":114,"p":[69],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":114,"p":[76],"v":0.89,"hand":"h","d":2},{"at":115,"p":[36,43],"v":0.7031,"hand":"b","d":2.7},{"at":116,"p":[67],"v":0.64,"hand":"b","d":1,"inner":true},{"at":116,"p":[74],"v":1,"hand":"h","d":1},{"at":117,"p":[65],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":117,"p":[72],"v":0.89,"hand":"h","d":2},{"at":118,"p":[36,43],"v":0.7031,"hand":"b","d":1.7},{"at":119,"p":[64],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":119,"p":[71],"v":0.89,"hand":"h","d":2},{"at":120,"p":[36,43],"v":0.79,"hand":"b","d":2.7},{"at":121,"p":[65],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":121,"p":[72],"v":0.89,"hand":"h","d":1},{"at":122,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":122,"p":[74],"v":0.89,"hand":"h","d":2},{"at":123,"p":[36,43],"v":0.7031,"hand":"b","d":2.7},{"at":124,"p":[64],"v":0.64,"hand":"b","d":2,"inner":true},{"at":124,"p":[71],"v":1,"hand":"h","d":2},{"at":126,"p":[60],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":126,"p":[36,43],"v":0.7031,"hand":"b","d":1.7},{"at":126,"p":[67],"v":0.89,"hand":"h","d":2},{"at":128,"p":[62],"v":0.64,"hand":"b","d":2,"inner":true},{"at":128,"p":[38,45],"v":0.79,"hand":"b","d":2.7},{"at":128,"p":[69],"v":1,"hand":"h","d":2},{"at":130,"p":[69],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":130,"p":[76],"v":0.89,"hand":"h","d":2},{"at":131,"p":[38,45],"v":0.7031,"hand":"b","d":2.7},{"at":132,"p":[67],"v":0.64,"hand":"b","d":1,"inner":true},{"at":132,"p":[74],"v":1,"hand":"h","d":1},{"at":133,"p":[65],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":133,"p":[72],"v":0.89,"hand":"h","d":2},{"at":134,"p":[38,45],"v":0.7031,"hand":"b","d":1.7},{"at":135,"p":[64],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":135,"p":[71],"v":0.89,"hand":"h","d":2},{"at":136,"p":[38,45],"v":0.79,"hand":"b","d":2.7},{"at":137,"p":[65],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":137,"p":[72],"v":0.89,"hand":"h","d":1},{"at":138,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":138,"p":[74],"v":0.89,"hand":"h","d":2},{"at":139,"p":[38,45],"v":0.7031,"hand":"b","d":2.7},{"at":140,"p":[64],"v":0.64,"hand":"b","d":2,"inner":true},{"at":140,"p":[71],"v":1,"hand":"h","d":2},{"at":142,"p":[60],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":142,"p":[38,45],"v":0.7031,"hand":"b","d":1.7},{"at":142,"p":[67],"v":0.89,"hand":"h","d":2},{"at":144,"p":[62],"v":0.64,"hand":"b","d":2,"inner":true},{"at":144,"p":[40,47],"v":0.79,"hand":"b","d":2.7},{"at":144,"p":[69],"v":1,"hand":"h","d":2},{"at":146,"p":[69],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":146,"p":[76],"v":0.89,"hand":"h","d":2},{"at":147,"p":[40,47],"v":0.7031,"hand":"b","d":2.7},{"at":148,"p":[67],"v":0.64,"hand":"b","d":1,"inner":true},{"at":148,"p":[74],"v":1,"hand":"h","d":1},{"at":149,"p":[65],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":149,"p":[72],"v":0.89,"hand":"h","d":2},{"at":150,"p":[40,47],"v":0.7031,"hand":"b","d":1.7},{"at":151,"p":[64],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":151,"p":[71],"v":0.89,"hand":"h","d":2},{"at":152,"p":[40,47],"v":0.79,"hand":"b","d":2.7},{"at":153,"p":[65],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":153,"p":[72],"v":0.89,"hand":"h","d":1},{"at":154,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":154,"p":[74],"v":0.89,"hand":"h","d":2},{"at":155,"p":[40,47],"v":0.7031,"hand":"b","d":2.7},{"at":156,"p":[64],"v":0.64,"hand":"b","d":2,"inner":true},{"at":156,"p":[71],"v":1,"hand":"h","d":2},{"at":158,"p":[60],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":158,"p":[40,47],"v":0.7031,"hand":"b","d":1.7},{"at":158,"p":[67],"v":0.89,"hand":"h","d":2},{"at":160,"p":[62],"v":0.64,"hand":"b","d":2,"inner":true},{"at":160,"p":[41,48],"v":0.79,"hand":"b","d":2.7},{"at":160,"p":[69],"v":1,"hand":"h","d":2},{"at":162,"p":[69],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":162,"p":[76],"v":0.89,"hand":"h","d":2},{"at":163,"p":[41,48],"v":0.7031,"hand":"b","d":2.7},{"at":164,"p":[67],"v":0.64,"hand":"b","d":1,"inner":true},{"at":164,"p":[74],"v":1,"hand":"h","d":1},{"at":165,"p":[65],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":165,"p":[72],"v":0.89,"hand":"h","d":2},{"at":166,"p":[41,48],"v":0.7031,"hand":"b","d":1.7},{"at":167,"p":[64],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":167,"p":[71],"v":0.89,"hand":"h","d":2},{"at":168,"p":[41,48],"v":0.79,"hand":"b","d":2.7},{"at":169,"p":[65],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":169,"p":[72],"v":0.89,"hand":"h","d":1},{"at":170,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":170,"p":[74],"v":0.89,"hand":"h","d":2},{"at":171,"p":[41,48],"v":0.7031,"hand":"b","d":2.7},{"at":172,"p":[64],"v":0.64,"hand":"b","d":2,"inner":true},{"at":172,"p":[71],"v":1,"hand":"h","d":2},{"at":174,"p":[60],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":174,"p":[41,48],"v":0.7031,"hand":"b","d":1.7},{"at":174,"p":[67],"v":0.89,"hand":"h","d":2},{"at":176,"p":[62],"v":0.64,"hand":"b","d":2,"inner":true},{"at":176,"p":[43,50],"v":0.79,"hand":"b","d":2.7},{"at":176,"p":[69],"v":1,"hand":"h","d":2},{"at":178,"p":[69],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":178,"p":[76],"v":0.89,"hand":"h","d":2},{"at":179,"p":[43,50],"v":0.7031,"hand":"b","d":2.7},{"at":180,"p":[67],"v":0.64,"hand":"b","d":1,"inner":true},{"at":180,"p":[74],"v":1,"hand":"h","d":1},{"at":181,"p":[65],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":181,"p":[72],"v":0.89,"hand":"h","d":2},{"at":182,"p":[43,50],"v":0.7031,"hand":"b","d":1.7},{"at":183,"p":[64],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":183,"p":[71],"v":0.89,"hand":"h","d":2},{"at":184,"p":[43,50],"v":0.79,"hand":"b","d":2.7},{"at":185,"p":[65],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":185,"p":[72],"v":0.89,"hand":"h","d":1},{"at":186,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":186,"p":[74],"v":0.89,"hand":"h","d":2},{"at":187,"p":[43,50],"v":0.7031,"hand":"b","d":2.7},{"at":188,"p":[64],"v":0.64,"hand":"b","d":2,"inner":true},{"at":188,"p":[71],"v":1,"hand":"h","d":2},{"at":190,"p":[60],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":190,"p":[43,50],"v":0.7031,"hand":"b","d":1.7},{"at":190,"p":[67],"v":0.89,"hand":"h","d":2},{"at":192,"p":[62],"v":0.64,"hand":"b","d":3,"inner":true},{"at":192,"p":[45,52],"v":0.79,"hand":"b","d":3},{"at":192,"p":[69],"v":1,"hand":"h","d":3},{"at":195,"p":[62],"v":0.5696,"hand":"b","d":3,"inner":true},{"at":195,"p":[45,52],"v":0.7031,"hand":"b","d":3},{"at":195,"p":[69],"v":0.89,"hand":"h","d":3},{"at":198,"p":[62],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":198,"p":[45,52],"v":0.7031,"hand":"b","d":2},{"at":198,"p":[69],"v":0.89,"hand":"h","d":2},{"at":200,"p":[67],"v":0.64,"hand":"b","d":3,"inner":true},{"at":200,"p":[41,48],"v":0.79,"hand":"b","d":3},{"at":200,"p":[74],"v":1,"hand":"h","d":3},{"at":203,"p":[67],"v":0.5696,"hand":"b","d":3,"inner":true},{"at":203,"p":[41,48],"v":0.7031,"hand":"b","d":3},{"at":203,"p":[74],"v":0.89,"hand":"h","d":3},{"at":206,"p":[67],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":206,"p":[41,48],"v":0.7031,"hand":"b","d":2},{"at":206,"p":[74],"v":0.89,"hand":"h","d":2},{"at":208,"p":[72],"v":0.64,"hand":"b","d":3,"inner":true},{"at":208,"p":[37,44],"v":0.79,"hand":"b","d":3},{"at":208,"p":[79],"v":1,"hand":"h","d":3},{"at":211,"p":[72],"v":0.5696,"hand":"b","d":3,"inner":true},{"at":211,"p":[37,44],"v":0.7031,"hand":"b","d":3},{"at":211,"p":[79],"v":0.89,"hand":"h","d":3},{"at":214,"p":[72],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":214,"p":[37,44],"v":0.7031,"hand":"b","d":2},{"at":214,"p":[79],"v":0.89,"hand":"h","d":2},{"at":216,"p":[77],"v":0.64,"hand":"b","d":3,"inner":true},{"at":216,"p":[34,41],"v":0.79,"hand":"b","d":3},{"at":216,"p":[84],"v":1,"hand":"h","d":3},{"at":219,"p":[77],"v":0.5696,"hand":"b","d":3,"inner":true},{"at":219,"p":[34,41],"v":0.7031,"hand":"b","d":3},{"at":219,"p":[84],"v":0.89,"hand":"h","d":3},{"at":222,"p":[77],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":222,"p":[34,41],"v":0.7031,"hand":"b","d":2},{"at":222,"p":[84],"v":0.89,"hand":"h","d":2},{"at":224,"p":[33],"v":0.79,"hand":"b","d":1},{"at":224,"p":[76],"v":1,"hand":"h","d":1},{"at":225,"p":[40],"v":0.7031,"hand":"b","d":1},{"at":225,"p":[81],"v":0.89,"hand":"h","d":1},{"at":226,"p":[79],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":226,"p":[48],"v":0.7031,"hand":"b","d":6},{"at":226,"p":[83],"v":0.89,"hand":"h","d":1},{"at":227,"p":[81],"v":0.5696,"hand":"b","d":2,"inner":true},{"at":227,"p":[84],"v":0.89,"hand":"h","d":2},{"at":229,"p":[76],"v":0.89,"hand":"h","d":1},{"at":230,"p":[83],"v":0.89,"hand":"h","d":1},{"at":231,"p":[77],"v":0.89,"hand":"h","d":1},{"at":232,"p":[33],"v":0.79,"hand":"b","d":1},{"at":232,"p":[76],"v":1,"hand":"h","d":1},{"at":233,"p":[40],"v":0.7031,"hand":"b","d":1},{"at":233,"p":[81],"v":0.89,"hand":"h","d":1},{"at":234,"p":[79],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":234,"p":[48],"v":0.7031,"hand":"b","d":6},{"at":234,"p":[83],"v":0.89,"hand":"h","d":1},{"at":235,"p":[81],"v":0.5696,"hand":"b","d":5,"inner":true},{"at":235,"p":[84],"v":0.89,"hand":"h","d":5},{"at":240,"p":[33],"v":0.79,"hand":"b","d":1},{"at":240,"p":[76],"v":1,"hand":"h","d":1},{"at":241,"p":[40],"v":0.7031,"hand":"b","d":1},{"at":241,"p":[81],"v":0.89,"hand":"h","d":1},{"at":242,"p":[79],"v":0.5696,"hand":"b","d":1,"inner":true},{"at":242,"p":[48],"v":0.7031,"hand":"b","d":6},{"at":242,"p":[83],"v":0.89,"hand":"h","d":1},{"at":243,"p":[81],"v":0.56442,"hand":"b","d":2,"inner":true},{"at":243,"p":[84],"v":0.88191,"hand":"h","d":2},{"at":245,"p":[76],"v":0.801,"hand":"h","d":1},{"at":246,"p":[83],"v":0.76055,"hand":"h","d":1},{"at":247,"p":[77],"v":0.72009,"hand":"h","d":1},{"at":248,"p":[33],"v":0.60327,"hand":"b","d":1},{"at":248,"p":[76],"v":0.76364,"hand":"h","d":1},{"at":249,"p":[40],"v":0.50495,"hand":"b","d":1},{"at":249,"p":[81],"v":0.63918,"hand":"h","d":1},{"at":250,"p":[79],"v":0.38319,"hand":"b","d":1,"inner":true},{"at":250,"p":[48],"v":0.47299,"hand":"b","d":6},{"at":250,"p":[83],"v":0.59873,"hand":"h","d":1},{"at":251,"p":[81],"v":0.35729,"hand":"b","d":5,"inner":true},{"at":251,"p":[84],"v":0.55827,"hand":"h","d":5}]}];
+
+'use strict'
+// Voice the existing score. No new time points or additional phrases.
+const Orchestra=(()=>{
+ const instruments={piano:[0,25,39,2],strings:[39,36,15,4],bass:[54,28,7,4],horn:[61,36,9,4],winds:[70,60,8,4]}
+ const clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
+ function plan(n,pedal=true,colour=1){
+  const notes=[],at=n.at||0,b=n.bar||0,t=at%16,top=n.hand==='h',line=top||n.inner
+  const snow=n.song==='snow',jazz=n.song==='jazz',battle=n.song==='keep'
+  const intro=snow&&b<16,chorus=snow&&b>=32&&b<41,close=snow&&b>=61
+  const arc=1+.045*Math.sin(.098*at+.2)+.023*Math.sin(at*5.324)
+  const f=snow?(b<4?.77+b*.055:b<12?.97:b<16?.87:b<24?.91:b<32?1.015:chorus?1.06:b<45?.82:b<53?.95:b<61?1.01:b<63?.88:b===63?.80:.63):1
+  const v=n.v*arc*f
+  const span=n.d||.3
+  const length=snow?(line?Math.max(.15,span*1.02):Math.max(.25,span*1.18)):jazz?Math.max(.08,span*.89):Math.max(.094,span)
+  function add(name,p,amp,pan,len,attack,rel,delay=0){
+   let [base,key,num,inc]=instruments[name],ix=clamp(Math.round((p-key)/inc),0,num-1)
+   let rate=2**((p-key-inc*ix)/12)
+   const vol=amp*(name==='piano'?1:colour)
+   if(vol>.0001)notes.push({id:base+ix,rate,vol,pan:clamp(pan,-.76,.76),len:Math.min(3.73/rate,len),attack,rel,delay})
+  }
+  const left=n.p[0],count=n.p.length
+  n.p.forEach((p,i)=>{
+   const pan=clamp((p-64)*.012,-.42,.38)
+   let amp=v*(top?.82:n.inner?.61:.69)/(count**.42)
+   const soft=p>86?.77:p>79?.88:p<35?.79:1
+   const release=(top&&!pedal)?.052:snow?(intro||line?.235:.135):jazz?.072:.092
+   add('piano',p,amp*soft,top?pan*.48:pan-.13,length,.0018,release,i*.005+(line?0:.003*(1+Math.sin(2.23*at))))
+  })
+  if(snow){
+   if(top){
+    // A wind doubles only sustained sung phrases, under the piano attack.
+    if(span>.52&&b<61)add('winds',left,.178*v,.28,span*.93,.158,.18,.018)
+    if(span>.61&&b>=16&&b<61)add('strings',left,.148*v,-.28,span*.99,.16,.23)
+   }else if(n.inner&&span>.35){
+    for(let p of n.p)add('strings',p,.196*v/Math.sqrt(count),-.27,span,.125,.23)
+   }else if(intro){
+    if(t%8===0){
+     n.p.forEach((p,i)=>add('strings',p-12,(i===0?.255:.17)*v,[-.43,.13,.46][i],Math.min(1.55,span*2.04),.14,.27))
+     add('strings',left-24,.26*v,-.08,Math.min(1.52,span*2.02),.14,.27)
+    }
+   }else if(chorus){
+    if(t===0||t===12&&count===1)add('strings',left,.44*v,-.23,t===0?1.94:.6,.089,.27)
+    if(count>1&&(t===2||t===8))n.p.forEach((p,i)=>add('strings',p,.196*v,[-.55,.26,.55][i],t===2?.97:1.32,.124,.21))
+   }else if(!close){
+    if(t===0||t===8&&left<51)add('strings',left,.43*v,-.27,1.32,.074,.27)
+    if(left>=52&&(t===2||t===4||t===10||t===12)){
+     add('strings',left,.223*v,t%8===2?.52:-.42,.76,.157,.25)
+    }
+   }else if(t===0&&b<63)add('strings',left,.30*v,-.24,1.28,.10,.3)
+  }else if(jazz&&!line){
+   // The walking bass uses the same left-hand attacks.
+   add('bass',left,(t%4===0?.60:.32)*v,-.18,Math.max(.10,span*.94),.005,.072)
+  }else if(battle&&!top){
+   if(!n.inner){
+    add('strings',left,.32*v,-.38,Math.max(span,.131),.025,.116)
+    if(t===0||t===8||count>1){
+     add('horn',left,.36*v,.30,Math.max(.205,span),.038,.11)
+     if(count>1)add('strings',n.p[count-1],.245*v,.52,Math.max(.195,span),.048,.104)
+    }
+   }else if(t%4===0) add('strings',left,.255*v,.23,span,.028,.106)
+  }
+  return notes
+ }
+ return {plan}
+})()
+
+'use strict';
+const Rules=(()=>{
+const bands=[25,55,90,130],weights=[10,7,4,1,0],words=['PERFECT','GREAT','GOOD','BAD','MISS'];
+const grade=points=>points>=950000?'S':points>=900000?'A':points>=800000?'B':points>=700000?'C':'D';
+const rate=ms=>{let i=bands.findIndex(x=>Math.abs(ms)<=x+1e-6);return i<0?4:i}
+// Hand 'h' contains a single lead. Chord middles and lower staff are never judged.
+function playable(s,e,hard){
+ if(e.hand!=='h')return false
+ const b=Math.floor(e.at/16),t=+(e.at%16).toFixed(5)
+ if(s.id==='snow'){
+  if(hard)return true
+  if(b===3||b===44)return true
+  if([12,15,31,39,40,61,62,63].includes(b))return t%4===0||b===12&&t===1
+  return t!==1&&t!==7&&t!==15
+ }
+ if(s.id==='jazz'){
+  if(hard)return true
+  if(b===0)return t%2===0
+  if(b===22||b===23)return t%4===0
+  if(b===25)return t===0||t===2||t>=4
+  return b===1||t%4===0||t===7||t===15
+ }
+ // In the first vamp every short answer in the inner register is accompaniment.
+ if(b<4)return [0,3,6,9,12,14].includes(t)
+ if(b>=24&&b<28)return [0,3,6,9,12,14].includes(t)||hard&&t===15
+ if(hard)return true
+ if(b<14||b>=20&&b<24)return t%2===0||t===3||t===7||t===11
+ return t%2===0
+}
+function chart(s,k,hard,startBar=0,endBar=s.bars,tempo=1){
+ const notes=[],back=[],unit=s.unit/tempo,step=unit*16
+ const busy=[-1,-1],laneFree=Array(k).fill(-1)
+ const melody=s.notes.filter(e=>e.hand==='h')
+ const palettes=new Map()
+ function position(e){
+  const region=Math.floor((e.at+2)/64)
+  if(!palettes.has(region)){
+   let all=melody.filter(m=>Math.floor((m.at+2)/64)===region)
+   let tones=Array.from(new Set(all.map(m=>m.p[0]))).sort((a,b)=>a-b)
+   palettes.set(region,tones)
+  }
+  const tones=palettes.get(region)
+  return tones.length===1?(k-1)/2:(k-1)*tones.indexOf(e.p[0])/(tones.length-1)
+ }
+ for(const e of s.notes){
+  if(e.at<startBar*16||e.at>=endBar*16)continue
+  const time=(e.at-16*startBar)*unit
+  const v={...e,time,d:e.d*unit,bar:Math.floor(e.at/16),song:s.id}
+  if(!playable(s,e,hard)){back.push(v);continue}
+  const before=notes.at(-1),delta=before?time-before.time:10
+  const target=position(e),diff=before?Math.sign(e.p[0]-before.p[0]):0
+  const options=[]
+  for(let i=0;i<k;i++){
+   const side=i<k/2?0:1
+   if(laneFree[i]>time+.00001||(k===4&&busy[side]>time+.00001))continue
+   let cost=Math.abs(i-target)
+   if(before){
+    if(diff&&diff*(i-before.lane)<=0)cost+=.75
+    if(!diff&&before.lane===i&&delta<.32)cost+=1.6
+    if(k===5&&delta<.145&&Math.abs(before.lane-i)>2)cost+=.84
+   }
+   options.push({i,side,cost})
+  }
+  options.sort((a,b)=>a.cost-b.cost||laneFree[a.i]-laneFree[b.i])
+  if(!options.length){back.push(v);continue}
+  const {i:lane,side}=options[0]
+  let hold=s.id==='snow'&&e.d>=7?(e.d-1.15)*unit:0
+  let tail=time+hold
+  notes.push({...v,lane,tail,handIndex:side})
+  busy[side]=Math.max(tail+.09,time+.156)
+  laneFree[lane]=Math.max(tail+.16,time+.225)
+ }
+ const len=(endBar-startBar)*step
+ // Warm-up touches use pitches drawn from the upcoming phrase.
+ let first=notes[0]?.at??0
+ let warm=Array.from(new Set(melody.filter(e=>e.at>=first&&e.at<first+64).map(e=>e.p[0]))).sort((a,b)=>a-b)
+ let warmKeys=Array.from({length:k},(_,i)=>warm[Math.round(i*(warm.length-1)/(k-1))])
+ return {notes,back,len,step,unit,startBar,endBar,k,warmKeys}
+}
+class Session{
+ constructor(chart,cb=()=>{}){
+  this.c=chart;this.cb=cb;this.points=0;this.counts=[0,0,0,0,0];this.combo=0;this.max=0;this.total=0;this.score=0;
+  this.events=chart.notes.map(x=>({...x,state:0}))
+  this.lanes=Array.from({length:chart.k},(_,i)=>this.events.filter(x=>x.lane===i))
+  this.next=this.lanes.map(()=>0);this.holding=this.lanes.map(()=>null);this.badTimes=new Set()
+ }
+ finish(n,g){
+  if(n.state===2)return
+  n.state=2;n.grade=g;this.total++;this.points+=weights[g];this.counts[g]++
+  if(g>2){this.badTimes.add(n.time);this.combo=0}
+  else if(!this.badTimes.has(n.time))this.combo++
+  else this.combo=0
+  this.max=Math.max(this.combo,this.max)
+  this.score=Math.round(100000*this.points/this.events.length);this.cb(n,g)
+ }
+ tick(t){
+  for(let lane=0;lane<this.c.k;lane++){
+   const h=this.holding[lane]
+   if(h&&t>=h.tail){this.holding[lane]=null;this.finish(h,h.head)}
+   let next
+   while((next=this.lanes[lane][this.next[lane]]) && (t-next.time)>.13000001){
+    this.next[lane]++;this.finish(next,4)
+   }
+  }
+ }
+ down(i,t){
+  this.tick(t)
+  const n=this.lanes[i]?.[this.next[i]]
+  if(!n||this.holding[i])return null
+  let delta=(t-n.time)*1000,g=rate(delta)
+  if(g>3)return null
+  n.ms=delta;n.head=g;this.next[i]++
+  if(n.tail>n.time && g<3){n.state=1;this.holding[i]=n}
+  else this.finish(n,g)
+  return n
+ }
+ up(i,t){
+  let n=this.holding[i];if(!n)return
+  this.holding[i]=null;this.finish(n,t+0.09000001<n.tail?3:n.head)
+ }
+ weak(){
+   let best={loss:-1,start:this.c.startBar}
+   for(let b=this.c.startBar;b<=Math.max(this.c.startBar,this.c.endBar-8);b++){
+    const group=this.events.filter(x=>x.bar>=b && x.bar<b+8)
+    const loss=group.reduce((a,x)=>a+10-weights[x.grade??4],0)/Math.max(1,group.length)
+    if(loss>best.loss)best={loss,start:b,late:group.filter(x=>x.ms>25).length,early:group.filter(x=>x.ms< -25).length,miss:group.filter(x=>x.grade===4).length}
+   }return best
+ }
+}
+return {words,rate,Session,chart,grade}
+})()
+
+
+'use strict'
+// Original modal instruments for the public stage. Each mode is a damped sine
+// evaluated by second-order recurrence, with two beating strings per piano key.
+function renderTimbre(a,id){
+ const [kind,root,step,first]=id<39?['piano',25,2,0]:id<54?['strings',36,4,39]:id<61?['bass',28,4,54]:id<70?['horn',36,4,61]:['winds',60,4,70]
+ const rate=24000,size=rate*4,buffer=a.createBuffer(1,size,rate),x=buffer.getChannelData(0)
+ const midi=root+(id-first)*step,f=440*2**((midi-69)/12)
+ let phase=.2718*id
+ function partial(h,amp,decay,detune=0){
+  const frequency=f*h*2**(detune/1200)
+  if(frequency>.455*rate)return
+  const w=2*Math.PI*frequency/rate,r=Math.exp(-decay/rate)
+  const c=2*r*Math.cos(w),d=r*r
+  const end=Math.min(size,Math.ceil(10*rate/decay))
+  phase+=1.236
+  let y=amp*Math.sin(phase),z=amp*Math.sin(phase-w)/r
+  for(let i=0;i<end;i++){x[i]+=y;const u=c*y-d*z;z=y;y=u}
+ }
+ if(kind==='piano'){
+  const inharm=.00016+.000003*(midi-53)**2/20
+  const base=.45+f*.00115
+  const weights=[1,.57,.31,.165,.135,.061,.041,.032,.019,.013]
+  weights.forEach((v,i)=>{
+   const h=i+1,k=h*Math.sqrt(1+inharm*(h*h-1)),decay=base+.14*i+.087*i*i
+   partial(k,v*.68,decay)
+   partial(k,v*.32,decay*1.24,2.25+.3*Math.sin(i))
+   partial(k,v*.28,decay+14,-2)
+  })
+  partial(.999,.135,8,-6)
+  partial(5.274,.10,63);partial(8.73,.08,82)
+ }else if(kind==='strings'){
+  for(let h=1;h<=9;h++)for(const drift of [-6,-2,3,6])partial(h,1/(h**1.26),.118+.014*h,drift+.5*Math.sin(id+h))
+ }else if(kind==='bass'){
+  ;[1,.73,.28,.17,.09,.047].forEach((v,i)=>partial(i+1,v,2.1+.45*i))
+  partial(3.04,.13,39)
+ }else if(kind==='horn'){
+  ;[.52,1,.71,.33,.215,.087].forEach((v,i)=>{partial(i+1,v,.44+.02*i);partial(i+1,v*.36,.6,4)})
+ }else{
+  partial(1,1,.16);partial(2,.19,.35);partial(3,.087,.22);partial(1,.215,.27,-4)
+ }
+ let power=0,peak=0
+ for(let i=0;i<size;i++){
+  x[i]*=Math.min(1,i/24,(size-i)/990)
+  if(i<6000)power+=x[i]*x[i]
+  peak=Math.max(peak,Math.abs(x[i]))
+ }
+ const gain=Math.min(.96/peak,(kind==='piano'?.18:.126)/Math.sqrt(power/6000))
+ for(let i=0;i<size;i++)x[i]*=gain
+ return buffer
+}
+
+'use strict';
+// Startup only runs when the browser audio clock is available.
+class Piano {
+ constructor(){
+  this.ac=null;this.bank=[];this.live=new Set();this.pedal=false;this.auto=true
+ }
+ connect(a,settings){
+   this.ac=a
+   const out=this.master=a.createGain(),lim=a.createDynamicsCompressor()
+   lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=5;lim.attack.value=.003;lim.release.value=.20
+   const tone=a.createBiquadFilter(),lift=a.createBiquadFilter()
+   tone.type='highshelf';tone.frequency.value=4200;tone.gain.value=-2.1
+   lift.type='lowshelf';lift.frequency.value=180;lift.gain.value=1.7
+   out.connect(lift).connect(tone).connect(lim);lim.connect(a.destination)
+   this.buses={}
+   const rv=a.createConvolver(),wet=a.createGain();wet.gain.value=.29;rv.connect(wet).connect(out)
+   let size=Math.floor(a.sampleRate*2.72),ir=a.createBuffer(2,size,a.sampleRate)
+   for(let ch=0;ch<2;ch++){
+    let y=ir.getChannelData(ch)
+    for(let i=0;i<size;i++)y[i]=(Math.random()-.5)*Math.exp(-6.8*i/size)*Math.max(0,Math.min(1,(i/a.sampleRate-.021)/.015))
+    for(const ms of [19,34,53,79])y[Math.round(a.sampleRate*(ms+ch*5)/1000)]+=3.4*19/ms
+   }
+   rv.buffer=ir
+   // Keep the live piano close and distinct from the room around the score.
+   for(const k of ['keys','lead','music','fx']){
+    const bus=this.buses[k]=a.createGain()
+    if(k==='keys'){
+     const edge=a.createBiquadFilter(),send=a.createGain()
+     edge.type='highshelf';edge.frequency.value=2150;edge.gain.value=2.8
+     bus.connect(edge).connect(out)
+     send.gain.value=.32;bus.connect(send).connect(rv)
+    }else{
+     bus.connect(out)
+     if(k!=='fx')bus.connect(rv)
+    }
+   }
+   a.onstatechange=()=>{if(a.state==='interrupted'||a.state==='suspended')this.interrupted?.()}
+   this.apply(settings)
+ }
+ async open(probe=false){
+  if(!this.ac)this.connect(new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}),pref)
+  const a=this.ac
+  try { if(navigator.audioSession)navigator.audioSession.type='playback' }catch{}
+  if(!probe&&a.state!=='running'){
+   let timeout
+   try{await Promise.race([a.resume(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('audio timeout')),3500)})])}
+   finally{clearTimeout(timeout)}
+  }
+  if(!this.samples){
+   this.samples=this.loadBank().catch(err=>{this.samples=null;throw err})
+  }
+  await this.samples
+  if(probe&&a.state!=='running')await new Promise(resolve=>setTimeout(resolve,100))
+  if(a.state!=='running')throw Error('audio blocked')
+ }
+ async loadBank(){
+   // Prepare all keys before starting the clock so that the first hit is immediate.
+   const bank=[]
+   for(let id=0;id<78;id++){
+    bank.push(renderTimbre(this.ac,id))
+    if(id%12===11)await new Promise(done=>setTimeout(done,0))
+   }
+   this.bank=bank
+ }
+ get now(){return this.ac?.currentTime||0}
+ apply(settings){
+  if(!this.ac)return
+  this.master.gain.setTargetAtTime(settings.master/100,this.now,.018)
+  this.keyLevel=settings.keys/100
+  for(const k in this.buses)this.buses[k].gain.setTargetAtTime(k==='lead'?.96:settings[k]/100,this.now,.018)
+  this.colour=settings.colour/100
+  this.auto=settings.auto
+ }
+ // Every press starts a new piano sample on the audio clock, even after a
+ // PERFECT or late hit. Timing compensation only affects the score.
+ strike(note,strength=1,hold=false,guide=null){
+  if(!this.keyLevel)return null
+  const at=this.now
+  const live=this.play(note,at,'keys',strength,hold,guide?.scale??0)
+  if(live)guide?.soften(this.keyLevel)
+  return live
+ }
+ voice(pitches,at,duration,volume=1){
+   return this.play({p:pitches,hand:'h',d:duration,v:volume},at,'keys')
+ }
+ play(note,at,bus='music',scale=1,hold=false,guideLevel=0){
+  const a=this.ac
+  if(!a)return null
+  const t=Math.max(a.currentTime,at)
+  const group=a.createGain(),manual=bus==='keys'
+  const felt=bus==='lead'?a.createGain():null
+  felt?.connect(group)
+  group.gain.value=scale
+  group.connect(this.buses[bus])
+  const voices=Orchestra.plan(note,!manual||this.auto||this.pedal,manual?0:this.colour)
+  let active=0
+  for(const v of voices){
+   const node=a.createBufferSource(),level=a.createGain(),pan=a.createStereoPanner()
+   node.buffer=this.bank[v.id]
+   if(!node.buffer)continue
+   node.playbackRate.value=v.rate
+   pan.pan.value=manual?v.pan*.3:v.pan
+   node.connect(level).connect(pan).connect(felt&&v.id<39?felt:group)
+   const env=level.gain,start=t+v.delay,tail=start+v.len
+   env.setValueAtTime(0,start)
+   if(manual){
+    env.linearRampToValueAtTime(v.vol*1.26,start+.001)
+    // Let the automatic piano take over the sustain when it is audible.
+    env.setTargetAtTime(v.vol*(.96-.58*guideLevel),start+Math.min(.036,v.len*.5),.054)
+   }else env.linearRampToValueAtTime(v.vol,start+Math.min(v.attack,v.len*.76))
+   env.setTargetAtTime(0,tail,v.rel)
+   node.start(start);node.stop(tail+v.rel*5.2)
+   this.live.add(node);active++
+   node.onended=()=>{this.live.delete(node);node.disconnect();level.disconnect();pan.disconnect();if(--active===0){felt?.disconnect();group.disconnect()}}
+  }
+  return {
+   at:t,scale,
+   // Only make space on this one guide piano. Winds, strings and other
+   // notes continue untouched. For an early hit soften the future attack.
+   soften:amount=>{
+    if(!felt)return
+    const now=a.currentTime,g=felt.gain
+    g.cancelScheduledValues(now)
+    g.setTargetAtTime(1-.91*amount,now,.002)
+    g.setTargetAtTime(1,Math.max(t,now)+.095,.086)
+   },
+   damp:()=>group.gain.setTargetAtTime(0,a.currentTime,.022),
+   release:()=>{if(hold)group.gain.setTargetAtTime(.001,a.currentTime,.076)}
+  }
+ }
+ tick(when,strong=false){
+  if(!this.ac)return
+  const a=this.ac,f=a.createOscillator(),g=a.createGain()
+  f.frequency.value=strong?865:620
+  g.gain.setValueAtTime(strong?.069:.045,when);g.gain.exponentialRampToValueAtTime(.0001,when+.052)
+  f.connect(g).connect(this.buses.fx);f.start(when);f.stop(when+.06)
+  this.live.add(f);f.onended=()=>{this.live.delete(f);f.disconnect();g.disconnect()}
+ }
+ stop(){
+  if(!this.ac)return
+  for(const n of this.live)try{n.stop(this.now)}catch{}
+  this.live.clear();this.pedal=false
+ }
+}
+
+
+'use strict';
+const $=s=>document.querySelector(s),ui=$('#ui'),overlay=$('#overlay'),body=document.body,piano=new Piano()
+const defaults={master:88,music:84,keys:96,fx:56,guide:85,colour:84,scroll:1,offset:0,visual:0,bright:86,auto:true,particles:!matchMedia('(prefers-reduced-motion: reduce)').matches,k:innerWidth<750?4:5,map4:['KeyD','KeyF','KeyJ','KeyK'],map5:['KeyD','KeyF','KeyG','KeyJ','KeyK'],index:0,diff:0}
+const STORE='resonance.demo01'
+function recover(){
+ for(let path of [STORE,STORE+'.backup']){
+   try{let v=JSON.parse(localStorage.getItem(path));if(v?.rev===1&&v.settings&&v.records)return v}catch{}
+ }
+ return {rev:1,settings:{},records:{}}
+}
+let {settings,records}=recover(),pref={...defaults,...settings}
+if(settings.guide==null&&settings.music===67)pref.music=84
+let scene='',dialog='',menuPos=0,mode='free',previewHandle=0,requestId=0,speed=.75,bar=0,loop=false,assign=-1,tipTimer=0,cal=null,waitCal=0
+let selected=()=>concert[pref.index],hard=()=>!!pref.diff,keys=()=>pref['map'+pref.k],keyName=k=>k.replace('Key','').replace('Digit','').replace('Arrow','')
+let level=()=>selected().levels[pref.diff],difficulty=()=>hard()?'HARD':pref.index===0?'EASY':'NORMAL'
+let recKey=()=>[selected().id,pref.k,pref.diff,'r2'].join('.'),padded=x=>String(x).padStart(2,'0'),fmt=n=>n.toLocaleString('en-US')
+const names={free:'자유 연주',practice:'구간 연습',watch:'자동 연주'}
+const ico={back:'M14 5l-7 7 7 7',pause:'M8 5v14M16 5v14',gear:'M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M9 15v6',volume:'M4 9h4l5-5v16l-5-5H4zM16 8q4 4 0 8M19 5q7 7 0 14',next:'M5 12h14m-6-6 6 6-6 6',crest:'M12 1L22 12 12 23 2 12ZM12 2v20M9 8v8M15 8v8'}
+function icon(i){return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ico[i]}"/></svg>`}
+const control=(id,label,cls='ghost',extras='')=>`<button type="button" data-do="${id}" class="${cls}" ${extras}>${label}</button>`
+function toast(s,ms=2400){
+ const t=$('#notice');t.textContent=s;t.className='show';clearTimeout(tipTimer);tipTimer=setTimeout(()=>t.className='',ms)
+}
+function save(){
+ try{let data=JSON.stringify({rev:1,settings:pref,records})
+  localStorage.setItem(STORE,data);localStorage.setItem(STORE+'.backup',data);return true
+ }catch{toast('기기 저장을 사용할 수 없어 이번 창에서만 기록돼요.');return false}
+}
+function choices(type,opts,current,extra=''){
+ return `<div class="choice ${extra}">${opts.map(([v,l])=>control(type+':'+v,l,v===current?'selected':'',`aria-pressed="${v===current}"`)).join('')}</div>`
+}
+function setScene(s,place='hall'){
+ delete body.dataset.armed;scene=s;body.dataset.scene=s;body.dataset.place=place
+ body.style.setProperty('--bright',scene==='play'?pref.bright/100:1)
+ ui.getAnimations?.().forEach(a=>a.cancel())
+ if(pref.particles&&ui.animate)ui.animate([{opacity:.4},{opacity:1}],{duration:180})
+}
+function home(){
+ stopPreview();endRun();closeBox();setScene('home')
+ const lamps=concert.map(s=>Object.entries(records).some(([k,r])=>k.startsWith(s.id+'.')&&r.complete))
+ const n=lamps.filter(Boolean).length
+ const entries=[['free','자유 연주','FREE PLAY'],['practice','연습실','PRACTICE'],['watch','자동 연주','LISTEN'],['options','환경 설정','OPTIONS']]
+ ui.innerHTML=`<div class="home"><div class="homecontent"><div class="crest gold">${icon('crest')}</div><h1>RESONANCE</h1>
+ <div class="subtitle">열세 번의 커튼콜</div><nav class="homeNav">${entries.map(([i,n,e],j)=>control(i,'<span>'+n+'</span><span class="en">'+e+'</span>',j===menuPos?'current':'')).join('')}</nav></div>
+ <div class="lights"><div class="lamps">${lamps.map(x=>'<i class="'+(x?'lit':'')+'"></i>').join('')}</div>
+ <div class="mono gold">${padded(n)} / 03　 LIGHTS</div><div>${['첫 연주를 기다리는 극장','첫 번째 등불이 켜졌다','마지막 무대를 향해','극장에 불이 돌아왔다'][n]}</div></div></div>
+ <footer class="foot"><span class="hint"><kbd>↑</kbd> <kbd>↓</kbd>　메뉴 이동　　<kbd>Enter</kbd>　선택</span><span class="mono">DEMO　·　0.2.1</span>${control('help','연주 방법　?','plain gold')}</footer>`
+}
+function hoverMenu(i){
+ menuPos=(i+4)%4;ui.querySelectorAll('.homeNav button').forEach((b,n)=>b.classList.toggle('current',n===menuPos))
+}
+function stopPreview(){requestId++;clearTimeout(previewHandle);piano.stop()}
+function preview(){
+ stopPreview()
+ const pending=requestId
+ if(piano.ac?.state!=='running')return
+ previewHandle=setTimeout(()=>{
+  if(pending!==requestId||dialog||scene!=='select')return
+  const s=selected(),from=(mode==='practice'?bar:s.preview)*s.unit*16
+  const t0=piano.now+.025
+  for(const e of s.notes){
+   const d=e.at*s.unit-from
+   if(d<-.0001||d>=12)continue
+   const gain=.63*Math.min(1,(12-d)/1.15)
+   piano.play({...e,song:s.id,bar:Math.floor(e.at/16),d:Math.min(12-d,e.d*s.unit)},t0+d,e.hand==='h'?'lead':'music',gain)
+  }
+ },600)
+}
+function choose(startPreview=true){
+ endRun();closeBox();stopPreview()
+ let s=selected(),r=records[recKey()],practice=mode==='practice',watch=mode==='watch'
+ bar=Math.max(0,Math.min(bar,s.bars-8))
+ setScene('select',s.id)
+ let c=Rules.chart(s,pref.k,hard(),practice?bar:0,practice?bar+8:s.bars,practice?speed:1)
+ ui.innerHTML=`<div class="bar">${control('home',icon('back')+'극장','plain')}<span class="brand">${icon('crest')}RESONANCE</span>${control('mode',mode==='free'?'구간 연습':'자유 연주','smallMode plain')}${control('options',icon('gear')+'설정','plain gold')}</div>
+ <div class="selectBody"><section class="poster"><div class="eyebrow">Nº ${s.no}　/　${s.bpm} BPM　 /　${Math.floor(s.len/60)}:${padded(Math.floor(s.len%60))}</div>
+ <h2>${s.title}</h2><h3>${s.subtitle}</h3><p class="cyan smallExtra">${s.style}</p><p class="mono">BEST　${r?fmt(r.score)+'　/　'+Rules.grade(r.score)+(r.fc?'　FC':''):'—'}</p></section>
+ <section class="listpanel">
+ <div class="row"><strong>${names[mode]}</strong>${choices('keys',[[4,'4 KEY'],[5,'5 KEY']],pref.k,'small')}</div>
+ <div><div class="row"><span class="tag">DEMO　·　주선율 연주</span><span class="mono">LV.</span></div>
+ <div class="songlist">${concert.map((song,i)=>control('song:'+i,`<span class="mono">${song.no}</span><span>${song.title}</span><b>${padded(song.levels[pref.diff])}</b>`,'card '+(i===pref.index?'active':''))).join('')}</div></div>
+ ${choices('diff',[[0,(s.id==='snow'?'EASY':'NORMAL')+'　'+padded(s.levels[0])],[1,'HARD　'+padded(s.levels[1])]],pref.diff)}
+ ${practice?`<div class="control"><label id="win"><select aria-label="연습 시작 마디" id="startBar">${Array.from({length:s.bars-7},(_,i)=>`<option value="${i}" ${i===bar?'selected':''}>${i+1}–${i+8}마디</option>`).join('')}</select></label>
+ <select aria-label="연습 속도" id="rate">${[.5,.75,1].map(v=>`<option value="${v}" ${v===speed?'selected':''}>${v}×</option>`).join('')}</select>${control('loop',loop?'반복 켬':'반복 끔','ghost')}</div>`:''}
+ <div class="row previewInfo"><span>${c.notes.length} 노트　·　${pref.k===4||pref.auto?'자동':'수동'} 페달</span>
+ <span>${keys().map(keyName).join('  ')}</span></div>
+ ${control('go',(watch?'감상 시작':practice?'연습 시작':'연주 시작')+'<span class="row">'+icon('next')+'</span>','launch action')}
+ </section></div><footer class="foot"><span class="hint"><kbd>↑</kbd> <kbd>↓</kbd>　곡　 <kbd>←</kbd> <kbd>→</kbd>　난이도　 <kbd>Enter</kbd>　시작</span>
+ ${control('soundtest',icon('volume')+'소리 확인','plain gold')}${control('mode',mode==='practice'?'자유 연주로':mode==='watch'?'직접 연주하기':'구간 연습','plain')}</footer>`
+ if(startPreview)preview()
+}
+function closeBox(){
+ if(cal){clearInterval(waitCal);piano.stop();cal=null}
+ dialog='';assign=-1;overlay.hidden=true;overlay.innerHTML='';ui.inert=false
+}
+function box(kind,html){
+ dialog=kind;overlay.innerHTML='<div class="dialog" role="dialog" aria-modal="true">'+html+'</div>';overlay.hidden=false;ui.inert=true
+}
+
+function help(){
+ box('help',`<h2>첫 번째 공연</h2>
+ <section><h3>01　떨어지는 노트</h3><p>노트 끝이 금빛 선에 닿으면 맞은편 건반을 눌러요. 주선율만 치면 돼요. 놓쳐도 선율은 이어져요. 건반을 누르면 그 음이 피아노로 한 번 더 울려요. 길게 이어진 음은 끝까지, 나란한 노트는 함께 눌러요.</p>
+ <h3>02　조작</h3><p>5키는 D F G J K, 4키는 D F J K가 기본이에요. 모바일에서는 각 레인의 아무 곳이나 누를 수 있어요. 일시정지는 화면 오른쪽 위나 Esc 키를 쓰세요.</p>
+ <h3>03　연습과 감상</h3><p>처음이라면 Tina의 EASY로 시작해 보세요. 자동 연주 중에도 점수 부담 없이 건반을 함께 칠 수 있어요. 연습실에서는 여덟 마디를 골라 느리게 반복할 수 있어요.</p>
+ <h3>04　등불과 기록</h3><p>자유 연주에서 노트를 맞히고 끝까지 연주하면 무대의 등불이 켜져요. 70만 점부터 클리어, 95만 점부터 S예요. 기록은 현재 브라우저에 남아요.</p></section>
+ <p style="margin-top:12px;font-size:12px">비공식 비상업용 팬 데모　·　FF VI Piano Collections 발췌<br>음악의 권리는 각 권리자에게 있습니다.</p>
+ <div class="stack">${control('close','확인','action')}</div>`)
+}
+function options(){
+ if(scene==='select')stopPreview()
+ const item=(k,name,min,max,step,unit)=>`<label class="setting">${name}<input type="range" data-set="${k}" data-unit="${unit}" value="${pref[k]}" min="${min}" max="${max}" step="${step}"><output>${pref[k]}${unit}</output></label>`
+ box('options',`<div class="row"><h2>환경 설정</h2>${control('close','×','close','aria-label="닫기"')}</div>
+ <section>${item('master','전체 음량',0,100,1,'%')}${item('music','자동 반주',0,100,1,'%')}${item('keys','내 건반',0,100,1,'%')}${item('guide','가이드 멜로디',0,100,1,'%')}${item('colour','합주 음량',0,120,1,'%')}${item('fx','예비박',0,100,1,'%')}
+ <p>내 건반이 묻히면 가이드 멜로디를 낮춰 보세요. 0%로 두면 자유 연주와 연습실에서 노트를 직접 쳐야 들려요. 합주 음량을 0%로 두면 피아노만 남아요.</p>
+ <div class="row">${control('soundtest',icon('volume')+'소리 확인','plain gold')}${control('calibrate','입력 보정 측정','ghost')}</div></section>
+ <section>${item('offset','입력 보정',-250,250,1,'ms')}${item('visual','화면 보정',-200,200,5,'ms')}${item('scroll','낙하 속도',.5,4,.1,'×')}${item('bright','배경 밝기',0,100,1,'%')}
+ <p>늦게 눌린다면 입력 보정을 올리세요. 화면 보정을 올리면 노트가 더 일찍 도착합니다.</p></section>
+ <section><div class="row">건반 배치 ${choices('keys',[[4,'4 KEY'],[5,'5 KEY']],pref.k,'small')}</div>
+ <div class="choice binding">${keys().map((k,i)=>control('bind:'+i,keyName(k),'')).join('')}</div>
+ <p style="margin-top:9px">바꿀 건반을 선택하고 새 키를 누르세요.</p>
+ <div class="stack">${control('auto',pref.k===4?'4키 · 자동 페달':pref.auto?'페달　자동':'페달　스페이스바로 잔향 유지','ghost',pref.k===4?'disabled':'')}${control('particles','무대 효과　'+(pref.particles?'켬':'끔'))}</div></section>
+ <div class="stack">${control('reset','설정 초기화','plain')}${control('close','설정 완료','action')}</div>`)
+}
+function calibrate(){
+ piano.stop()
+ if(pref.master*pref.fx===0){toast('전체 음량과 예비박 음량을 먼저 올려 주세요.');return}
+ box('cal',`<h2>박자에 맞춰 누르기</h2><p>예비박 네 번 뒤 16번의 박자에 맞춰 아래 버튼이나 스페이스바를 누르세요.</p>
+ <div class="stack">${control('tap','준비','tapbtn ghost')}<p id="reading"></p>${control('uncal','측정 취소','plain')}</div>`)
+ const t=piano.now+.5
+ cal={t,offsets:new Map(),done:false}
+ for(let i=0;i<20;i++)piano.tick(t+i*.6,i%4===0)
+ waitCal=setInterval(()=>{
+  if(!cal)return
+  let b=(piano.now-t)/.6,i=Math.floor(b)
+  const tap=$('.tapbtn')
+  tap.textContent=i<4?'예비박　'+Math.max(0,i+1)+' / 4':'연주　'+Math.min(16,i-3)+' / 16'
+  tap.classList.toggle('fl',b>=0&&b-i<.14)
+  $('#reading').textContent='입력 '+cal.offsets.size+'회'
+  if(b>=19.5){
+    clearInterval(waitCal);let a=[...cal.offsets.values()].sort((x,y)=>x-y)
+    let mid=a.length>>1;cal.done=true
+    cal.value=a.length<8?null:Math.round((a[mid]+a[(a.length-1)>>1])/2)
+    $('#reading').textContent=cal.value==null?'유효 입력이 8회 미만이에요. 다시 측정해 주세요.':'입력 보정 제안　'+cal.value+' ms'
+    tap.classList.remove('fl');tap.disabled=true
+    $('.stack').insertAdjacentHTML('beforeend',control('accept',cal.value==null?'다시 측정':'보정 적용','action'))
+  }
+ },25)
+}
+function tapCal(){
+ if(!cal||cal.done)return
+ let time=piano.now-cal.t,b=Math.round(time/.6)
+ if(b>=4&&b<20&&Math.abs(time-.6*b)<=.25&&!cal.offsets.has(b))cal.offsets.set(b,(time-.6*b)*1000)
+}
+
+
+'use strict'
+function sizeCanvas(canvas){
+ const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,ratio=Math.min(devicePixelRatio||1,2)
+ if(!w||!h)return
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
+ const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0)
+ return {w,h,ctx}
+}
+let dust=sizeCanvas($('#dust')),lastDust=0
+const motes=Array.from({length:91},(_,i)=>[Math.random(),Math.random(),Math.random(),i%15])
+function drawDust(now){
+ if(now-lastDust<40||!dust)return
+ lastDust=now
+ const {w,h,ctx:g}=dust
+ g.clearRect(0,0,w,h)
+ if(!pref.particles||dialog||scene==='result'||(scene==='play'&&pref.bright<8))return
+ const snow=body.dataset.place==='snow',ember=body.dataset.place==='keep',jazz=body.dataset.place==='jazz'
+ const t=now*.001
+ g.save()
+ if(scene==='play'&&w<h){g.beginPath();g.rect(0,0,w,h*.26);g.clip()}
+ g.fillStyle=snow?'#eafaff':ember?'#ff9363':'#ffdb8e'
+ let strength=run&&!run.paused?Math.max(0,1-(piano.now-run.spark)*2):0
+ for(const [a,b,c,i] of motes){
+  let y=(b+(snow?1:-1)*t*(.016+.044*c)+1000)%1
+  let x=a*w+14*Math.sin(i+t*c)
+  g.globalAlpha=(.28+.5*c+.15*Math.sin(t*1.3+i))*(scene==='play'?pref.bright/100:1)
+  let l=.8+2*c+strength*1.1
+  if(!snow&&i===0){g.shadowBlur=10;g.shadowColor='#f9bf76'}
+  g.fillRect(x,y*h,l,l);g.shadowBlur=0
+ }
+ if(strength>0){
+   let x=w*(w<=h?.76:.75),y=h*(w<=h?.17:.47)
+   let light=g.createRadialGradient(x,y,0,x,y,w*.35)
+   light.addColorStop(0,ember?'#fb6739':jazz?'#efb667':'#ffe6a7');light.addColorStop(1,'transparent')
+   g.fillStyle=light;g.globalAlpha=(.14+Math.min(.18,run.sess.combo/1000))*strength*pref.bright/100;g.globalCompositeOperation='lighter';g.fillRect(0,0,w,h)
+ }
+ g.restore()
+}
+function fitGame(){
+ if(!run||!$('.field canvas'))return
+ const view=sizeCanvas($('.field canvas'));if(!view)return
+ const {h,w}=view
+ view.keyHeight=Math.min(h*.2,Math.max(58,Math.min(146,innerHeight>=innerWidth?h*.175:h*.121)))
+ view.line=h-view.keyHeight;view.cw=w/pref.k;run.view=view
+ if(run.armed)paintLane(run,-.27)
+}
+addEventListener('resize',()=>{dust=sizeCanvas($('#dust'));fitGame()})
+function paintLane(r,t){
+ if(!r.view)return
+ const {ctx:g,h,w,cw,line,keyHeight:kh}=r.view,lanes=r.chart.k
+ const speed=line*pref.scroll/1.6,th=Math.max(8,Math.min(20,cw*.17)),now=piano.now
+ const fill=(color,x,y,width,height)=>{g.fillStyle=color;g.fillRect(x,y,width,height)}
+ const gradient=(y,b,a,c,d)=>{let z=g.createLinearGradient(0,y,0,b);z.addColorStop(0,a);z.addColorStop(.7,c);z.addColorStop(1,d);return z}
+ for(let i=0;i<lanes;i++){
+   let x=i*cw,blue=i%2===1
+   fill(blue?'#040d19':'#102031',x,0,cw,line)
+   fill('#8dabb62e',x,0,1,line)
+   const down=r.held.has(i)||r.sess.holding[i]||now-r.lit[i]<.11
+   if(down)fill(gradient(0,line,'#2cc4fb03','#8cecf424','#76edfb44'),x,0,cw,line)
+   fill('#010812',x,line,cw,kh)
+   fill(down?gradient(line,h,'#f0fff4','#77e9ee','#2987a1'):blue?gradient(line,h,'#324a5d','#152739','#213749'):gradient(line,h,'#bfbdb4','#fff5d6','#f1dba7'),x+1,line+3,cw-2,kh-4)
+   fill(down?'#368da3':blue?'#071320':'#b09158',x+1,h-(down?3:kh*.13),cw-2,down?3:kh*.13)
+   g.textAlign='center';g.textBaseline='middle';g.font=`700 ${Math.min(40,cw*.35,kh*.5)}px Num,sans-serif`
+   g.fillStyle=blue&&!down?'#b8f0f8':'#061520'
+   g.fillText(keyName(keys()[i]),x+cw/2,line+kh*(down?.53:.46))
+ }
+ g.save();g.beginPath();g.rect(0,0,w,line+1);g.clip()
+ let beat=r.chart.step/4
+ for(let a=Math.ceil(t/beat);a*beat<t+line/speed+.1;a++){
+  const yy=line-(a*beat-t)*speed
+  fill(a%4===0?'#9abbd94a':'#acd0fb1a',0,Math.round(yy),w,a%4===0?2:1)
+ }
+ function chip(x,y,blue){
+  let ww=cw-7
+  fill(blue?'#9bffff':'#fff1c9',x,y-th,ww,th)
+  fill(blue?'#51d3ef':'#fdde9f',x+1,y-th*.75,ww-2,th*.62)
+  fill('#ffffffcf',x+2,y-th+1,ww-4,th*.34)
+  fill(blue?'#258aaf':'#bb8945',x+1,y-th*.28,ww-2,th*.17)
+ }
+ for(const n of r.sess.events){
+  if(n.state===2||n.tail<t-.35)continue
+  const y=line-(n.time-t)*speed,tail=line-(n.tail-t)*speed,x=n.lane*cw+3.5
+  if(y<0)break
+  let blue=!!(n.lane%2)
+  if(n.tail>n.time){
+   fill(blue?'#6cf6f7':'#ffd789',x,tail-th,cw-7,y-tail+th)
+   fill(blue?'#156076':'#806234',x+1,tail,cw-9,y-tail)
+   fill(n.state===1?'#e1fff99c':'#ffffff14',x+4,tail,cw-15,y-tail)
+   chip(x,tail,blue)
+  }
+  chip(x,Math.min(y,line),blue)
+ }
+ for(let i=0;i<lanes;i++){
+   let power=r.sess.holding[i]?.87:Math.max(0,1-(now-r.lit[i])*4.3)
+   if(power<=0)continue
+   g.globalAlpha=power
+   fill(gradient(line-cw*1.6,line,'#67f2fa00','#7feeff63','#e8fffe'),i*cw,line-cw*1.6,cw,cw*1.6)
+ }
+ g.globalAlpha=1
+ if(pref.particles){
+   r.fx=r.fx.filter(f=>now-f.at<.38)
+   for(const f of r.fx){
+    const u=(now-f.at)/.38
+    g.globalAlpha=1-u
+    fill(f.color,(f.x+.5)*cw+f.dx*u*cw,line-f.dy*cw*u+31*u*u,3,3)
+   }
+   g.globalAlpha=1
+ }
+ g.restore();g.shadowBlur=11;g.shadowColor='#ffa442';fill('#ffe1a2',0,line-1,w,4);g.shadowBlur=0;fill('#fffde7',0,line-1,w,2)
+}
+function hitEffect(r,n,g){
+ let el=$('#lastJudge'),stats=r.sess
+ if(!el)return
+ el.textContent=Rules.words[g]
+ el.style.color=['#fff2be','#7ceeee','#94c6ff','#ffb88c','#ff8796'][g]
+ $('#delta').textContent=g===0||g===4?'':n.ms<0?'EARLY':'LATE'
+ if(pref.particles&&el.animate)el.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:160})
+ $('#points').textContent=fmt(stats.score);$('#combo').textContent=stats.combo
+ if(g<3){
+  r.spark=piano.now;r.lit[n.lane]=piano.now
+  if(pref.particles)for(let j=0;j<10;j++)r.fx.push({at:piano.now,x:n.lane,dx:Math.random()*1.5-.75,dy:.8+Math.random()*2.3,color:n.lane%2?'#90fcff':'#ffe8ae'})
+ }
+}
+function drawRun(r,t){
+ paintLane(r,t+pref.visual/1000)
+ const barNow=r.chart.startBar+Math.floor(Math.max(0,t)/r.chart.step)
+ const percent=Math.min(1,Math.max(0,t/r.chart.len))
+ $('#progress i').style.transform=`scaleX(${percent})`
+ let part=r.song.parts.filter(([b])=>b<=barNow).at(-1)
+ let label=part[1]+'　·　'+Math.ceil(100*percent)+'%'
+ if($('#segment').textContent!==label)$('#segment').textContent=label
+ const ready=$('#ready'),beat=r.chart.step/4
+ const rem=r.resumePoint-t
+ const pickup=r.chart.notes[0].time
+ if(!r.watch&&r.resumePoint===0&&pickup>2.25&&t>=-.1&&t<pickup-1.6){
+   const secs=Math.ceil(pickup-t)
+   if(r.warmText!==secs){
+    r.warmText=secs;ready.hidden=false
+    ready.innerHTML='<small>전주　·　첫 멜로디까지 '+secs+'초</small>지금은 자유롭게 건반을 눌러보세요'
+   }
+ }else if(rem>Math.max(.65,beat*.9)){
+  let count=Math.ceil(rem/beat)
+  if(r.prevCount!==count){
+    ready.hidden=false
+    ready.innerHTML=`<small>${r.resumePoint>0?'이어서 연주':mode==='watch'?'자동 연주':keys().map(keyName).join('　')}</small>${mode==='watch'?'양손 연주를 들어보세요':r.resumePoint>0?'잠시 후 판정 재개':'금빛 선에 맞춰 누르세요'}<br><b>${count>4?'READY':count}</b>`
+    r.prevCount=count
+  }
+ }else ready.hidden=true
+}
+
+
+'use strict'
+let run=null,lastWeak=0,loopCount=0,autoStart=0
+const activeKeys=new Map()
+function endRun(){
+ if(run){clearInterval(run.timer);run=null}
+ activeKeys.clear();clearTimeout(autoStart);piano.stop()
+}
+function start(armed=false,quick=false){
+ stopPreview();closeBox();endRun()
+ const song=selected(),practice=mode==='practice',watch=mode==='watch'
+ const chart=Rules.chart(song,pref.k,hard(),practice?bar:0,practice?bar+8:song.bars,practice?speed:1)
+ piano.auto=pref.auto||pref.k===4
+ const r=run={armed,song,chart,watch,practice,held:new Set(),lit:Array(pref.k).fill(-4),fx:[],spark:-4,paused:false,stopSounds:[],resumePoint:0,prevCount:0,autoIndex:0}
+ r.sess=new Rules.Session(chart,(n,g)=>hitEffect(r,n,g))
+ setScene('play',song.id)
+ ui.innerHTML=`<div class="field"><div class="pedal">${piano.auto?'AUTO PEDAL':'SPACE　 PEDAL'}</div><canvas aria-label="연주 레인"></canvas><div id="ready" hidden></div></div>
+ <section class="panel"><div class="songBanner"><div><div class="mono gold">${pref.k} KEY　 ${difficulty()} ${padded(level())}</div><div class="ttl">${song.title}</div></div>
+ <div class="scorebox"><div class="mono gold">${watch?'AUTO':practice?'PRACTICE':'SCORE'}</div><span class="big" id="points">0</span></div>
+ ${control('pause',icon('pause'),'pause','aria-label="일시 정지"')}</div>
+ <div class="judgeArea"><div id="combo" class="big">0</div><span class="mono">COMBO</span><div id="lastJudge"></div><span id="delta" class="mono"></span></div>
+ <div id="progress"><div class="row mono"><span id="segment"></span><span>${watch?'자동 연주':practice?'연습 '+(bar+1)+'–'+(bar+8)+'　'+speed+'×'+(loop?'　↻ '+(loopCount+1):'') :'데모 연주'}</span></div><div class="meter"><i></i></div></div></section>`
+ fitGame()
+ $('.field canvas').addEventListener('pointerdown',e=>{
+   e.preventDefault()
+   if(run!==r||e.button!==0)return
+   const rect=e.target.getBoundingClientRect()
+   const lane=Math.min(pref.k-1,Math.max(0,Math.floor((e.clientX-rect.left)*pref.k/rect.width)))
+   if(r.armed){act('begin',lane);return}
+   if(r.paused)return
+   e.target.setPointerCapture?.(e.pointerId)
+   keyIn('ptr'+e.pointerId,lane,e.timeStamp)
+ })
+ r.back=chart.back.map(n=>({...n,bus:n.hand==='h'?'lead':'music'}))
+ r.melody=[...r.sess.events,...r.back.filter(n=>n.hand==='h')].sort((a,b)=>a.time-b.time)
+ if(armed){
+  r.paused=true
+  presentStage(r)
+  return
+ }
+ const lead=(watch||chart.notes[0].time>=2.25)?0:-chart.step*(quick&&chart.step>=1.5?1:2)
+ startClock(r,lead)
+ drawRun(r,lead)
+}
+function startClock(r,from){
+ r.zero=piano.now-from+.065
+ const beat=r.chart.step/4
+ r.prevCount=0;r.paused=false
+ r.queue=r.back.filter(e=>e.time>=from-.00001)
+ r.guides=new Map()
+ r.stopSounds=[]
+ for(const n of r.sess.events){
+  if(n.time<from-.00001)continue
+  const level=r.watch||n.time<r.resumePoint-.0001?1:pref.guide/100
+  if(level>0)r.queue.push({time:n.time,guide:n,level})
+ }
+ r.queue.sort((a,b)=>a.time-b.time)
+ r.pos=0
+ for(let i=0;i<8;i++){
+  let time=r.zero+from+beat*i
+  if(!r.watch&&time<r.zero+r.resumePoint-.002)piano.tick(time,i%4===0)
+ }
+ r.timer=setInterval(()=>schedule(r),20);schedule(r)
+}
+function schedule(r){
+ if(run!==r||r.paused)return
+ const t=piano.now-r.zero
+ while(r.pos<r.queue.length&&r.queue[r.pos].time<t+.36){
+  const n=r.queue[r.pos++]
+  if(n.time<t-.065)continue
+  if(n.guide){
+   r.guides.set(n.guide,piano.play(n.guide,r.zero+n.time,'lead',n.level))
+  }else{
+   const sound=piano.play(n,r.zero+n.time,n.bus)
+   if(n.bus==='lead')r.guides.set(n,sound)
+  }
+ }
+}
+function timeOf(stamp,r){
+ const delta=(performance.now()-stamp)/1000
+ return piano.now-r.zero-(delta>=0&&delta<.09?delta:0)-pref.offset/1000
+}
+// Outside the scoring window, follow the lane near its note, then the
+// current melody. Never advance a pending note just to make a sound.
+function freePitch(r,i,t){
+ if(t<r.chart.notes[0].time-.25)return null
+ const lane=r.sess.lanes[i]
+ const before=lane.findLast(n=>n.time<=t)
+ const after=lane.find(n=>n.time>t)
+ if(after&&after.time-t<=.19&&(!before||after.time-t<t-before.time))return after
+ if(before&&t<=Math.max(before.tail,before.time+.21))return before
+ const current=r.melody.findLast(n=>n.time<=t+.012)
+ if(current&&t-current.time<Math.max(.28,current.d+.12))return current
+ return after??before??current
+}
+function playKey(r,i,t,n){
+ const note=n||freePitch(r,i,t)
+ const hold=n?.state===1
+ const volume=n?(n.head===3?.96:1.16):r.watch&&note?.lane===i?1.08:.76
+ r.lit[i]=piano.now
+ r.stopSounds[i]?.damp()
+ if(note){
+  const target=n?note:{...note,d:Math.min(note.d,.36)}
+  r.stopSounds[i]=piano.strike(target,volume,hold,r.guides.get(note))
+ }else{
+  r.stopSounds[i]=piano.voice([r.chart.warmKeys[i]],piano.now,.31,.65)
+ }
+ if(hold)hitEffect(r,n,n.head)
+}
+function keyIn(id,i,stamp){
+ const r=run
+ if(!r||r.paused||activeKeys.has(id)||r.held.has(i))return
+ const t=timeOf(stamp,r)
+ r.held.add(i);activeKeys.set(id,i)
+ const unscored=r.watch||(r.resumePoint>0&&t<r.resumePoint-.13)
+ const n=unscored?null:r.sess.down(i,t)
+ playKey(r,i,t,n)
+}
+function keyOut(id,stamp){
+ let r=run,i=activeKeys.get(id)
+ if(!r||i==null)return
+ activeKeys.delete(id);r.held.delete(i)
+ if(r.paused||r.watch)return
+ let t=timeOf(stamp,r)
+ if(r.sess.holding[i]?.tail>t+.09)r.stopSounds[i]?.release()
+ r.sess.up(i,t)
+}
+function pause(){
+ const r=run
+ if(!r||r.paused)return
+ r.paused=true;r.resumePoint=Math.max(r.resumePoint,piano.now-r.zero,0)
+ clearInterval(r.timer);piano.stop();r.held.clear();activeKeys.clear();$('.pedal')?.classList.remove('on')
+ box('pause',`<div class="eyebrow">PAUSE　/　${names[mode]}</div><h2>잠시 멈춤</h2><p>${r.song.title}　·　${difficulty()}　·　${fmt(r.sess.score)}점</p>
+ <div class="stack">${control('resume','계속 연주','action')}${control('retry','다시 시작')}${control('choose','선곡으로') }${control('home','극장으로','plain')}</div>
+ <p style="margin-top:15px">복귀할 때 앞부분을 다시 들려준 뒤 판정을 이어갑니다.</p>`)
+}
+function resume(){
+ let r=run;if(!r||!r.paused)return
+ closeBox()
+ // Held notes keep their head grade across background interruptions.
+ startClock(r,r.watch?Math.max(0,r.resumePoint-.9):r.resumePoint-r.chart.step*2)
+}
+function mainFrame(now){
+ const r=run
+ if(r&&!r.paused){
+  const t=piano.now-r.zero
+  if(t>=r.resumePoint){
+   if(r.watch){
+    while(r.autoIndex<r.sess.events.length&&r.sess.events[r.autoIndex].time<=t){
+      const n=r.sess.events[r.autoIndex++];r.sess.down(n.lane,n.time)
+    }
+    r.sess.tick(t)
+   }else r.sess.tick(t-pref.offset/1000-.012)
+  }
+  drawRun(r,t)
+  if(t>r.chart.len+(r.practice?.85:2.35)){
+   if(r.practice&&loop){loopCount++;start()}
+   else showResult(r)
+  }
+ }
+ drawDust(now)
+ requestAnimationFrame(mainFrame)
+}
+function showResult(r){
+ r.sess.tick(r.chart.len+1)
+ const a=r.sess,best=records[recKey()],score=a.score,full=!a.counts[3]&&!a.counts[4],passed=score>=700000,rank=Rules.grade(score)
+ const next=[700000,800000,900000,950000,1000000].find(v=>v>score),weak=a.weak()
+ lastWeak=weak.start
+ const saved=mode==='free'&&a.counts[4]<a.events.length
+ const improvement=!best||score>best.score
+ if(saved){
+  records[recKey()]={score:Math.max(score,best?.score||0),max:Math.max(a.max,best?.max||0),fc:full||!!best?.fc,complete:true}
+  save()
+ }
+ let line=r.watch?'자동 연주 · 기록 제외':r.practice?'구간 연습 · 기록 제외':!saved?'연주한 노트가 없어요':improvement?(best?'최고 기록 갱신　+'+fmt(score-best.score):'첫 연주 기록'):'최고 기록　'+fmt(best.score)
+ let goal=next?((rank==='S'?'만점':Rules.grade(next)+' 등급')+'까지 '+fmt(next-score)+'점'):'모든 음을 정확히 연주했어요'
+ let tip=weak.miss?'놓친 노트 '+weak.miss+'개':weak.late>weak.early?'늦은 입력 '+weak.late+'회':'빠른 입력 '+weak.early+'회'
+ endRun();setScene('result')
+ ui.innerHTML=`<div class="results"><div class="result"><div>
+ <div class="eyebrow">CURTAIN CALL　 /　${pref.k} KEY　${difficulty()} ${padded(level())}</div>
+ <h2>${r.song.title}</h2><p class="cyan">${line}</p>
+ <div class="stats"><div><span class="mono">SCORE</span><div class="big">${fmt(score)}</div></div><div><span class="mono">MAX COMBO</span><div class="big">${a.max} <small class="muted">/ ${a.events.length}</small></div></div></div>
+ ${Rules.words.map((s,i)=>`<div class="count row"><span>${s}</span><span>${a.counts[i]}</span></div>`).join('')}</div>
+ <div class="resultRight"><div class="seal"><span class="mono">${r.watch?'AUTO':r.practice?'PRACTICE':score===1e6?'ALL PERFECT':full?'FULL COMBO':passed?'CLEAR':'FINISH'}</span><b>${r.watch?'♪':rank}</b><span class="mono">${(score/10000).toFixed(2)}%</span></div>
+ <div class="review"><strong class="gold">${r.watch?'이제 직접 연주해 보세요':goal}</strong><p>${r.watch?'선택한 난이도로 도전할 수 있어요.':score===1e6?'깨끗한 연주였어요.':(weak.start+1)+'–'+(weak.start+8)+'마디　·　'+tip}</p></div></div></div>
+ <div class="actions">${control('choose','곡 목록')}${control('retry','다시 연주')}${control(mode==='free'?(score<1e6?'weak':'choose'):'direct',mode==='free'&&score<1e6?'이 구간 연습하기':r.watch?'직접 연주하기':r.practice?'전체 연주하기':'다음 무대 선택','action')}</div></div>`
+}
+piano.interrupted=()=>{if(run&&!run.paused)pause()}
+
+
+// Keep the song at the first measure until we actually have an audio clock.
+function presentStage(r){
+ body.dataset.armed='yes'
+ const row=$('.songBanner')
+ row.querySelector('.scorebox').remove()
+ row.querySelector('.pause').outerHTML=control('home','메뉴','stageMenu')
+ $('.judgeArea').remove()
+ $('#progress').remove()
+ const field=$('.field')
+ const play=r.watch?'감상 시작':'주선율 연주'
+ const other=r.watch?'직접 연주':'자동 연주'
+ field.insertAdjacentHTML('beforeend',
+  '<div class="pickup"><div class="mono gold">PIANO ARCADE　·　DEMO</div><div class="serif">RESONANCE</div>'+
+  '<p class="cue" role="status">피아노를 불러오고 있어요</p>'+
+  control('begin',play,'action')+
+  '<div class="row">'+control(r.watch?'watch':'free','곡 선택','ghost')+control(r.watch?'playNow':'listenNow',other,'ghost')+'</div></div>')
+ const startWhenReady=async()=>{
+  if(run!==r||!r.armed||unlocking||document.hidden)return
+  const hint=$('.cue')
+  try{
+   await piano.open(true)
+   if(run===r&&!unlocking&&!document.hidden)start(false,true)
+  }catch(err){
+   if(run!==r||!r.armed||unlocking)return
+   hint.textContent=err.message==='audio blocked'?
+    (matchMedia('(pointer: coarse)').matches?'화면을 터치하면 시작해요':'Enter 또는 화면을 눌러 시작하세요'):
+    '피아노를 다시 불러오려면 아래를 눌러 주세요'
+  }
+ }
+ if(document.hidden){
+  const onVisible=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',onVisible);startWhenReady()}}
+  document.addEventListener('visibilitychange',onVisible)
+ }else startWhenReady()
+}
+
+'use strict'
+let unlocking=false
+async function act(key,firstLane){
+ if(!key||unlocking)return
+ let [op,num]=key.split(':'),i=Number(num)
+ if(['free','practice','watch','calibrate','soundtest','go','retry','direct','resume','begin','listenNow','playNow'].includes(op)){
+  unlocking=true
+  try{await piano.open()}catch(e){
+   toast('소리를 불러오지 못했어요. 연결과 소리 설정을 확인한 뒤 다시 눌러 주세요.',4200);return
+  }finally{unlocking=false}
+ }
+ switch(op){
+  case 'begin':case 'listenNow':case 'playNow':
+   if(!run?.armed)return
+   if(op!=='begin')mode=op==='listenNow'?'watch':'free'
+   loopCount=0;start(false,true)
+   if(Number.isInteger(firstLane))playKey(run,firstLane,piano.now-run.zero,null)
+   break
+  case 'home':home();break
+  case 'help': help();break
+  case 'options':options();break
+  case 'free':case 'watch':case 'practice':
+   mode=op;bar=0;choose();break
+  case 'close': closeBox();save();piano.apply(pref);if(scene==='select')choose(false);break
+  case 'calibrate':calibrate();break
+  case 'tap':break
+  case 'uncal':closeBox();options();break
+  case 'accept':{
+   const v=cal.value;closeBox()
+   if(v===null)calibrate();else{pref.offset=v;save();options()}break
+  }
+  case 'reset':pref={...defaults,index:pref.index,diff:pref.diff};piano.apply(pref);save();options();break
+  case 'auto':case 'particles':case 'keys':{
+   if(op==='keys')pref.k=i;else pref[op]=!pref[op]
+   assign=-1;save();piano.apply(pref)
+   if(dialog==='options'){let off=$('.dialog').scrollTop;options();$('.dialog').scrollTop=off}else choose(false)
+   break
+  }
+  case 'bind':assign=i;$('.binding').querySelectorAll('button').forEach((b,z)=>{b.classList.toggle('rebind',z===i);b.textContent=z===i?'…':keyName(keys()[z])});toast('문자 또는 숫자 키를 누르세요.');break
+  case 'soundtest':{
+   stopPreview()
+   let s=selected(),e=s.notes.find(e=>e.hand==='h'&&e.at>=s.preview*16)
+   piano.voice(e.p,piano.now,.85,.83)
+   toast(pref.master*pref.keys?'피아노 소리 확인　·　'+s.title:'전체 음량과 건반 소리를 확인해 주세요.');break
+  }
+  case 'song':pref.index=i;bar=0;save();choose();break
+  case 'diff':pref.diff=i;save();choose();break
+  case 'mode':mode=mode==='free'?'practice':'free';bar=0;choose();break
+  case 'loop':loop=!loop;choose(false);break
+  case 'go':case 'retry':loopCount=0;start();break
+  case 'pause':pause();break
+  case 'resume':resume();break
+  case 'choose':choose(false);break
+  case 'weak':mode='practice';bar=lastWeak;loop=false;choose();break
+  case 'direct':mode='free';loopCount=0;start();break
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(b&&b.disabled!==true)act(b.dataset.do)
+ else if(run?.armed&&ui.contains(e.target))act('begin')
+})
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.tapbtn')){e.preventDefault();tapCal()}})
+for(let type of ['pointercancel','pointerup','lostpointercapture'])addEventListener(type,e=>keyOut('ptr'+e.pointerId,e.timeStamp))
+document.addEventListener('pointerover',e=>{
+ let b=e.target.closest('.homeNav button')
+ if(b&&e.pointerType==='mouse')hoverMenu([...b.parentNode.children].indexOf(b))
+})
+document.addEventListener('input',e=>{
+ if(e.target.dataset.set){
+  const el=e.target;pref[el.dataset.set]=+el.value;el.nextElementSibling.textContent=el.value+el.dataset.unit
+  piano.apply(pref)
+ }
+})
+document.addEventListener('change',e=>{
+ if(e.target.dataset.set)save()
+ if(e.target.id==='rate'){speed=Number(e.target.value);choose()}
+ if(e.target.id==='startBar'){bar=Number(e.target.value);choose()}
+})
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+ let k=e.code,enter=k==='Enter'||k==='NumpadEnter',esc=k==='Escape'
+ if(e.repeat){if(run)e.preventDefault();return}
+ if(dialog){
+   if(esc){e.preventDefault();act(dialog==='pause'?'resume':dialog==='cal'?'uncal':'close');return}
+   if(dialog==='pause'&&enter&&!e.target.closest('button')){e.preventDefault();act('resume');return}
+   if(dialog==='cal'&&k==='Space'){e.preventDefault();tapCal();return}
+   if(assign>=0&&/^(Key[A-Z]|Digit[0-9])$/.test(k)){
+    const a=[...keys()],conflict=a.indexOf(k)
+    if(conflict!==-1)a[conflict]=a[assign]
+    a[assign]=k;pref['map'+pref.k]=a;assign=-1
+    save();toast('건반을 변경했어요.');const top=$('.dialog').scrollTop;options();$('.dialog').scrollTop=top
+    e.preventDefault()
+   }return
+ }
+ if(run?.armed){
+  if(esc)act('home')
+  else if((enter||k==='Space')&&e.target.closest('button'))return
+  else if(keys().includes(k))act('begin',keys().indexOf(k))
+  else if(enter||k==='Space')act('begin')
+  else return
+  e.preventDefault();return
+ }
+ if(scene==='play'){
+  if(esc){e.preventDefault();pause();return}
+  if(k==='Space'){e.preventDefault();if(!piano.auto){piano.pedal=true;$('.pedal').classList.add('on')}return}
+  const i=keys().indexOf(k);if(i>=0){e.preventDefault();keyIn(k,i,e.timeStamp)}
+  return
+ }
+ if(e.target.tagName==='SELECT')return
+ if(e.target.closest('button')&&(enter||k==='Space')&&e.target.matches(':focus-visible'))return
+ if(scene==='home'){
+   if(k==='ArrowDown'||k==='ArrowUp'){hoverMenu(menuPos+(k==='ArrowDown'?1:-1));document.activeElement.blur()}
+   else if(enter||k==='Space')act(['free','practice','watch','options'][menuPos])
+   else return
+ }else if(scene==='select'){
+   if(esc)home()
+   else if(enter||k==='Space')act('go')
+   else if(k==='ArrowUp'||k==='ArrowDown')act('song:'+((pref.index+(k==='ArrowUp'?2:1))%3))
+   else if(k==='ArrowLeft'||k==='ArrowRight')act('diff:'+(1-pref.diff))
+   else if(k==='KeyO')options()
+   else return
+ }else if(scene==='result'){
+   if(esc)choose(false);else if(k==='KeyR')act('retry');else if(enter)act($('.results .action').dataset.do);else return
+ }
+ e.preventDefault()
+})
+addEventListener('keyup',e=>{
+ if(e.code==='Space'){piano.pedal=false;$('.pedal')?.classList.remove('on')}
+ keyOut(e.code,e.timeStamp)
+})
+function interrupt(){if(scene==='play')pause();else if(scene==='select')stopPreview();if(cal){closeBox();options()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()})
+addEventListener('pagehide',interrupt)
+addEventListener('blur',()=>{if(scene==='play')pause()})
+addEventListener('contextmenu',e=>{if(scene==='play')e.preventDefault()})
+if(location.hash==='#menu')home()
+else{
+ mode=location.hash==='#listen'?'watch':'free'
+ start(true)
+}
+requestAnimationFrame(mainFrame)
+
+
+</script><template id="credits"><pre>Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></template></body></html>
